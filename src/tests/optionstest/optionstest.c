@@ -51,6 +51,12 @@ main(void)
   check(XY_parse_envvars(&opts) && opts.scaling == XY_OPT_SCALE_BEST, "env var: CRTXY_SCALING=best is applied");
   unsetenv("CRTXY_SCALING");
 
+  XY_default_options(&opts);
+  XY_opt_alpha alpha = opts.alpha;
+  setenv("CRTXY_FULLSCREEN", "optional", 1);
+  check(XY_parse_envvars(&opts) && opts.fullscreen == XY_OPT_FULLSCREEN_REQUEST && opts.alpha == alpha, "env var: CRTXY_FULLSCREEN=optional sets fullscreen, not alpha");
+  unsetenv("CRTXY_FULLSCREEN");
+
   printf("%s (%d failures)\n", fails ? "FAIL" : "OK", fails);
   return fails != 0;
 }

@@ -244,11 +244,11 @@ XY_parse_envvars(XY_options* opts)
     }
     else if (strcmp(nextstr, "OPTIONAL") == 0 || strcmp(nextstr, "optional") == 0)
     {
-      opts->alpha = (XY_opt_alpha)XY_OPT_FULLSCREEN_REQUEST;
+      opts->fullscreen = XY_OPT_FULLSCREEN_REQUEST;
     }
     else if (strcmp(nextstr, "OFF") == 0 || strcmp(nextstr, "off") == 0)
     {
-      opts->alpha = (XY_opt_alpha)XY_OPT_WINDOWED;
+      opts->fullscreen = XY_OPT_WINDOWED;
     }
   }
 
