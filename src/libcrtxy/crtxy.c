@@ -2012,7 +2012,7 @@ XY_draw_line_bresenham(i32 fsx1, i32 fsy1, i32 fsx2, i32 fsy2, XY_color color)
   }
 }
 
-/* FIXME: Can probably just be a macro */
+/* Kept as a real function so the exported symbol and its address stay valid. */
 void
 XY_draw_point(i32 x, i32 y, XY_color color, i32 thickness)
 {
