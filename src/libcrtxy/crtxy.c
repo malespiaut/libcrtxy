@@ -2509,15 +2509,31 @@ XY_add_dirty_rect(int x1, int y1, int x2, int y2)
 
   if (XY_dirty_rect_count >= XY_dirty_rect_max)
   {
-    XY_dirty_rect_max += XY_DIRTY_RECT_STEP;
-    XY_dirty_rects = (SDL_Rect*)realloc(XY_dirty_rects, sizeof(SDL_Rect) * XY_dirty_rect_max);
-    XY_dirty_rects_erasure = (SDL_Rect*)realloc(XY_dirty_rects_erasure, sizeof(SDL_Rect) * XY_dirty_rect_max);
-    XY_dirty_rects_all = (SDL_Rect*)realloc(XY_dirty_rects_all, sizeof(SDL_Rect) * XY_dirty_rect_max * 2);
+    /* Keep each old buffer until its realloc succeeds; only raise the max once all three grew. */
+    int new_max = XY_dirty_rect_max + XY_DIRTY_RECT_STEP;
 
-    if (XY_dirty_rects == NULL || XY_dirty_rects_erasure == NULL || XY_dirty_rects_all == NULL)
+    SDL_Rect* grown = (SDL_Rect*)realloc(XY_dirty_rects, sizeof(SDL_Rect) * new_max);
+    if (grown == NULL)
     {
       return;
     }
+    XY_dirty_rects = grown;
+
+    grown = (SDL_Rect*)realloc(XY_dirty_rects_erasure, sizeof(SDL_Rect) * new_max);
+    if (grown == NULL)
+    {
+      return;
+    }
+    XY_dirty_rects_erasure = grown;
+
+    grown = (SDL_Rect*)realloc(XY_dirty_rects_all, sizeof(SDL_Rect) * new_max * 2);
+    if (grown == NULL)
+    {
+      return;
+    }
+    XY_dirty_rects_all = grown;
+
+    XY_dirty_rect_max = new_max;
   }
 
   if (x1 <= x2)
