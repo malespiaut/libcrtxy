@@ -92,14 +92,14 @@ void XY_rects_combine(SDL_Rect* rects, int r1, int r2);
 
 /* Arrays init */
 
-uint16_t XY_trig[91] = {0};
+XY_fixed XY_trig[91] = {0}; /* cos(0) * 65536 does not fit in uint16_t */
 
 void
 XY_trig_init(void)
 {
   for (size_t i = 0; i < 91; ++i)
   {
-    XY_trig[i] = (uint16_t)(cos(i * M_PI / 180.0) * (1 << 16));
+    XY_trig[i] = (XY_fixed)lround(cos(i * M_PI / 180.0) * XY_FIXED_ONE);
   }
 }
 
