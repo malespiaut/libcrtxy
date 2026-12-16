@@ -1631,14 +1631,15 @@ XY_add_line(XY_lines* lines, XY_fixed x1, XY_fixed y1, XY_fixed x2, XY_fixed y2,
 
   if (lines->count >= lines->max)
   {
-    lines->max += 128;
-    lines->lines = (XY_line*)realloc(lines->lines, sizeof(XY_line) * lines->max);
-
-    if (lines->lines == NULL)
+    XY_line* grown = (XY_line*)realloc(lines->lines, sizeof(XY_line) * (lines->max + 128));
+    if (grown == NULL)
     {
       XY_err_code = XY_ERR_MEM_CANT_ALLOC;
       return false;
     }
+
+    lines->lines = grown;
+    lines->max += 128;
   }
 
   lines->lines[lines->count].x1 = x1;
