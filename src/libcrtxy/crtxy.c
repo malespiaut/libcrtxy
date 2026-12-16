@@ -1334,7 +1334,10 @@ scale_surf_fast(SDL_Surface* orig, int new_w, int new_h)
   void (*pp)(SDL_Surface*, int, int, u32, i32 alph, u16* gamma_s2l, u8* gamma_l2s) = NULL;
   u32 (*gp)(SDL_Surface* surface, int x, int y) = NULL;
 
-  /* FIXME: Test whether orig is actually set: */
+  if (orig == NULL || new_w <= 0 || new_h <= 0)
+  {
+    return NULL;
+  }
 
   i32 yscale = (orig->h << XY_FIXED_SHIFT) / new_h;
   i32 xscale = (orig->w << XY_FIXED_SHIFT) / new_w;
