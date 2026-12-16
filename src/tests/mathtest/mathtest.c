@@ -13,12 +13,15 @@
 #include <math.h>
 #include <stdio.h>
 
+#include "types.h"
+
 int
 main(void)
 {
   int choice;
-  float val, math_answer;
-  XY_fixed fixed_val, xy_answer;
+  f32 val;
+  f32 math_answer;
+  XY_fixed xy_answer;
 
   XY_trig_init();
 
@@ -38,7 +41,8 @@ main(void)
       printf("Value? ");
       scanf("%f", &val);
 
-      fixed_val = val; // Convert to int
+      XY_fixed fixed_val = val; // Convert to int
+
       fixed_val = fixed_val << XY_FIXED_SHIFT;
       printf("In fixed: %d\n\n", fixed_val);
 
@@ -53,13 +57,15 @@ main(void)
         math_answer = cosf(val * (M_PIf / 180.0f));
       }
       else
+      {
         xy_answer = math_answer = 0;
+      }
 
-      printf("libxycrt answer: %g (%d)\n", (double)xy_answer / (double)(2 << (XY_FIXED_SHIFT - 1)), xy_answer);
-      printf("Math lib answer: %g\n", (double)math_answer);
+      printf("libxycrt answer: %g (%d)\n", (f64)xy_answer / (f64)(2 << (XY_FIXED_SHIFT - 1)), xy_answer);
+      printf("Math lib answer: %g\n", (f64)math_answer);
       printf("\n");
     }
   } while (choice != 0);
 
-  return (0);
+  return 0;
 }

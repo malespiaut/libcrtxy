@@ -1,0 +1,20 @@
+---
+# Style rules clang-format can't express, plus bug checks.
+# Run from the repo root:
+#   clang-tidy <file.c> -- -std=c23 $(pkg-config --cflags sdl12_compat SDL_image) -I src/libcrtxy
+# No check enforces "declare a variable where it is first assigned"; that one is by review.
+Checks: >
+  -*,
+  readability-isolate-declaration,
+  readability-braces-around-statements,
+  readability-redundant-parentheses,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-signed-bitwise,
+  clang-analyzer-*,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling
+WarningsAsErrors: ''
+HeaderFilterRegex: 'src/.*'
+FormatStyle: file

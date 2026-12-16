@@ -1,7 +1,11 @@
 ---
 Language: Cpp
 BasedOnStyle: Mozilla
-AlwaysBreakAfterReturnType: TopLevelDefinitions
+BreakAfterReturnType: TopLevelDefinitions
 BreakBeforeBraces: Allman
-ColumnLimit: 0
+# Never wrap: argument and parameter lists stay on one line.
+ColumnLimit: 10000
 Cpp11BracedListStyle: true
+InsertBraces: true
+RemoveParentheses: ReturnStatement
+ReflowComments: Never

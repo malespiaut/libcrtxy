@@ -326,8 +326,11 @@ application.
 
 */
 
-#ifndef _CRTXY_H
-#define _CRTXY_H
+#ifndef CRTXY_H
+#define CRTXY_H
+
+#include <stdbool.h>
+#include <stdint.h>
 
 #include <SDL.h>
 
@@ -335,21 +338,6 @@ application.
 extern "C"
 {
 #endif
-
-  /** @defgroup XY_bool_ libcrtxy boolean type
-   *  @{
-   */
-
-  /**
-   * XY_bool - libcrtxy boolean type
-   */
-  typedef enum
-  {
-    XY_FALSE, /**< False */
-    XY_TRUE   /**< True */
-  } XY_bool;
-
-  /** @} */
 
   /** @defgroup XY_bitmap_ libcrtxy background bitmap management
    *  @{
@@ -374,7 +362,7 @@ extern "C"
   /**
    * XY_color - libcrtxy color type.
    */
-  typedef Uint32 XY_color;
+  typedef uint32_t XY_color;
 
   /** @} */
 
@@ -385,7 +373,7 @@ extern "C"
   /**
    * XY_fixed - libcrtxy fixed-point type
    */
-  typedef Sint32 XY_fixed;
+  typedef int32_t XY_fixed;
 
   /* Fixed-point math settings  */
 
@@ -396,9 +384,9 @@ extern "C"
 
   /* Limits for fixed-point values (for signed 32-bit ints) */
 
-#define XY_FIXED_MAX 0x7FFFFFFF    /**< Maximum value an XY_fixed can hold. */
-#define XY_FIXED_MIN -(0x80000000) /**< Minimum value an XY_fixed can hold. */
-#define XY_FIXED_NAN XY_FIXED_MAX  /**< Not-a-number (NAN), occurs when you divide by zero */
+#define XY_FIXED_MAX 0x7FFFFFFF      /**< Maximum value an XY_fixed can hold. */
+#define XY_FIXED_MIN (-(0x80000000)) /**< Minimum value an XY_fixed can hold. */
+#define XY_FIXED_NAN XY_FIXED_MAX    /**< Not-a-number (NAN), occurs when you divide by zero */
 
   /** @} */
 
@@ -494,11 +482,11 @@ extern "C"
     int displaybpp;               /**< Display depth (16bpp, 24bpp, 32bpp). */
     XY_opt_fullscreen fullscreen; /**< Window, Want Fullscreen or Require Fullscreen? */
     XY_opt_alpha alpha;           /**< Alpha-blend, fake it, or none at all (just on/off)? */
-    XY_bool antialias;            /**< Anti-alias lines (Xiaolin Wu) or not (Bresenham)? */
-    XY_bool gamma_correction;     /**< Gamma correction when anti-aliasing  \todo Support gamma values (only doing 2.2 (close to sRGB) at the moment) */
-    XY_bool blur;                 /**< Add blur effect? */
-    XY_bool additive;             /**< Additive pixel effect? */
-    XY_bool backgrounds;          /**< Support fullscreen background */
+    bool antialias;               /**< Anti-alias lines (Xiaolin Wu) or not (Bresenham)? */
+    bool gamma_correction;        /**< Gamma correction when anti-aliasing  \todo Support gamma values (only doing 2.2 (close to sRGB) at the moment) */
+    bool blur;                    /**< Add blur effect? */
+    bool additive;                /**< Additive pixel effect? */
+    bool backgrounds;             /**< Support fullscreen background */
     XY_opt_scaling scaling;       /**< Fast or Best scaling? */
   } XY_options;
 
@@ -579,23 +567,23 @@ extern "C"
    * Load global, then local (user) libcrtxy config files into opts.
    *
    * \param opts is a pointer to an options structure to fill.
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_MEM_CANT_ALLOC
    * \li \ref XY_ERR_OPTION_BAD
    * \li \ref XY_ERR_OPTION_UNKNOWN
    */
-  XY_bool XY_load_options(XY_options* opts);
+  bool XY_load_options(XY_options* opts);
 
   /**
    * Load arbitrary config file into opts.
    *
    * \param fname is the name of a file to load options from.
    * \param opts is a pointer to an options structure to fill.
-   * \param ignore_unknowns set to XY_TRUE to prevent function from aborting
+   * \param ignore_unknowns set to true to prevent function from aborting
    * on unrecognized lines (useful if you want to let users put libcrtxy
    * configuration options in an app-specific config file.)
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_FILE_CANT_OPEN
    * \li \ref XY_ERR_MEM_CANT_ALLOC
@@ -605,7 +593,7 @@ extern "C"
    * \todo Support a callback function for processing non-libcrtxy-related
    * options without processing files twice.
    */
-  XY_bool XY_load_options_from_file(char* fname, XY_options* opts, XY_bool ignore_unknowns);
+  bool XY_load_options_from_file(char* fname, XY_options* opts, bool ignore_unknowns);
 
   /**
    * Parse libcrtxy-related command-line arguments into opts.
@@ -624,11 +612,11 @@ extern "C"
    * Read any libcrtxy-related environment variables into opts.
    *
    * \param opts is a pointer to an options structure to fill.
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_OPTION_BAD
    */
-  XY_bool XY_parse_envvars(XY_options* opts);
+  bool XY_parse_envvars(XY_options* opts);
 
   /** @} */
 
@@ -645,7 +633,7 @@ extern "C"
    * will be scaled to the real display.
    * \param canvash is the height (in XY_fixed units) of a virtual canvas which
    * will be scaled to the real display.
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_INIT_VIDEO
    * \li \ref XY_ERR_MEM_CANT_ALLOC
@@ -660,7 +648,7 @@ extern "C"
    * \todo Allow hiding mouse (SDL_ShowCursor()) (separate function?)
    * \todo Allow resizable windows (SDL_RESIZABLE)
    */
-  XY_bool XY_init(XY_options* opts, XY_fixed canvasw, XY_fixed canvash);
+  bool XY_init(XY_options* opts, XY_fixed canvasw, XY_fixed canvash);
 
   /**
    * Shut down libcrtxy and SDL.
@@ -719,14 +707,14 @@ extern "C"
    * Create a bitmap based on image data in a buffer.
    *
    * \param buffer is a pointer to memory containing image file data.
-   * \param size is the size of the image file data.
+   * \param len is the size of the image file data, in bytes.
    * \return an XY_bitmap pointer on success, or NULL on failure and set error
    * code to one of the following:
    * \li \ref XY_ERR_MEM_CANT_ALLOC
    * \li \ref XY_ERR_BITMAP_CANT_DECODE
    * \li \ref XY_ERR_BITMAP_CANT_CONVERT
    */
-  XY_bitmap* XY_load_bitmap_from_buffer(unsigned char* buffer, int size);
+  XY_bitmap* XY_load_bitmap_from_buffer(unsigned char* buffer, int len);
 
   /**
    * Free a bitmap.
@@ -764,7 +752,7 @@ extern "C"
    * \param scaling describes how the bitmap should be scaled. Use one of
    * the following: \ref XY_SCALE_NONE, \ref XY_SCALE_STRETCH,
    * \ref XY_SCALE_KEEP_ASPECT_WIDE or \ref XY_SCALE_KEEP_ASPECT_TALL.
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_MEM_CANT_ALLOC
    * \li \ref XY_ERR_BITMAP_CANT_SCALE
@@ -773,15 +761,15 @@ extern "C"
    * \todo Support color overlays
    * \todo Support scaling bitmaps, relative to canvas
    */
-  XY_bool XY_set_background(XY_color color, XY_bitmap* bitmap, XY_fixed x, XY_fixed y, int posflags, int scaling);
+  bool XY_set_background(XY_color color, XY_bitmap* bitmap, XY_fixed x, XY_fixed y, int posflags, int scaling);
 
   /**
    * Enable or disable the background bitmap (affects next frame).
    *
-   * \param enable set to \ref XY_TRUE enables background bitmap (if any), and
-   * \ref XY_FALSE disables it.
+   * \param enable set to true enables background bitmap (if any), and
+   * false disables it.
    */
-  void XY_enable_background(XY_bool enable);
+  void XY_enable_background(bool enable);
 
   /** @} */
 
@@ -798,7 +786,7 @@ extern "C"
    * \param a Alpha component (between 0 (transparent) and 255 (opaque)).
    * \return An \ref XY_color representing the RGBA values provided.
    */
-  XY_color XY_setcolor(Uint8 r, Uint8 g, Uint8 b, Uint8 a);
+  XY_color XY_setcolor(uint8_t r, uint8_t g, uint8_t b, uint8_t a);
 
   /**
    * Breaks an \ref XY_color into its R, G, B and A components.
@@ -810,7 +798,7 @@ extern "C"
    * \param a Pointer to a variable to contain the alpha component
    * (0 represents transparent, 255 represents opaque).
    */
-  void XY_getcolor(XY_color c, Uint8* r, Uint8* g, Uint8* b, Uint8* a);
+  void XY_getcolor(XY_color c, uint8_t* r, uint8_t* g, uint8_t* b, uint8_t* a);
 
   /** @} */
 
@@ -830,21 +818,21 @@ extern "C"
   /**
    * Mark the end of a frame. Screen backbuffer is made visible.
    * Optionally, pause until (1000/fps) milliseconds have passed since
-   * \ref XY_start_frame() was called. (If 'throttle' is set to \ref XY_TRUE.)
+   * \ref XY_start_frame() was called. (If 'throttle' is set to true.)
    *
    * \param throttle causes XY_end_frame() to pause the application (by calling
    * SDL_Delay()) so that the amount of time between the last
    * \ref XY_start_frame()
-   * call and now is approximately 1000/fps milliseconds, if set to \ref XY_TRUE.
+   * call and now is approximately 1000/fps milliseconds, if set to true.
    * Otherwise, pauses only 1ms, to relinquish control to the OS.
    * \return The number of milliseconds since the last XY_start_frame() call.
-   * (This will be approximately '1000/fps', if throttle is \ref XY_TRUE and the
+   * (This will be approximately '1000/fps', if throttle is true and the
    * system was able to do everything in between quickly enough.)
    *
    * \todo Get dirty rectangle merging to work.
    * \todo Subdivide dirty rectangles (to waste less around diagonal lines)
    */
-  int XY_end_frame(XY_bool throttle);
+  int XY_end_frame(bool throttle);
 
   /** @} */
 
@@ -876,12 +864,12 @@ extern "C"
    *
    * \param lines is an \ref XY_lines pointer to free. (Do not use the pointer any
    * more!  You may reuse your variable, if you create a new bitmap, of course.)
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
    * \li \ref XY_ERR_MEM_CANT_ALLOC
    */
-  XY_bool XY_free_lines(XY_lines* lines);
+  bool XY_free_lines(XY_lines* lines);
 
   /**
    * Reset a line collection so that it contains no lines.
@@ -889,11 +877,11 @@ extern "C"
    * at different times (e.g., at the start of a new frame).
    *
    * \param lines is an \ref XY_lines pointer to reset.
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
    */
-  XY_bool XY_start_lines(XY_lines* lines);
+  bool XY_start_lines(XY_lines* lines);
 
   /**
    * Add a line to a line collection.
@@ -907,18 +895,12 @@ extern "C"
    * the new line.
    * \param thickness is an \ref XY_fixed representing the thickness of the new
    * line.
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
    * \li \ref XY_ERR_MEM_CANT_ALLOC
    */
-  XY_bool XY_add_line(XY_lines* lines,
-                      XY_fixed x1,
-                      XY_fixed y1,
-                      XY_fixed x2,
-                      XY_fixed y2,
-                      XY_color color,
-                      XY_fixed thickness);
+  bool XY_add_line(XY_lines* lines, XY_fixed x1, XY_fixed y1, XY_fixed x2, XY_fixed y2, XY_color color, XY_fixed thickness);
 
   /**
    * Translate all lines within a collection.
@@ -929,13 +911,11 @@ extern "C"
    * translate all of the lines horizontally.
    * \param y is the offset (positive for down, negative for up) by which to
    * translate all of the lines vertically.
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
    */
-  XY_bool XY_translate_lines(XY_lines* lines,
-                             XY_fixed x,
-                             XY_fixed y);
+  bool XY_translate_lines(XY_lines* lines, XY_fixed x, XY_fixed y);
 
   /**
    * Scale all lines within a collection (centered around the origin (0,0)).
@@ -944,11 +924,11 @@ extern "C"
    * scale.
    * \param xscale is the scale to change all of the lines' X coordinates.
    * \param yscale is the scale to change all of the lines' Y coordinates.
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
    */
-  XY_bool XY_scale_lines(XY_lines* lines, XY_fixed xscale, XY_fixed yscale);
+  bool XY_scale_lines(XY_lines* lines, XY_fixed xscale, XY_fixed yscale);
 
   /**
    * Rotate all lines within a collection (centered around the origin (0,0)).
@@ -956,12 +936,12 @@ extern "C"
    * \param lines is an \ref XY_lines pointer containing a collection of lines to
    * scale.
    * \param angle is angle (in degrees) to rotate each line in the collection.
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
    * \todo Implement line rotation
    */
-  XY_bool XY_rotate_lines(XY_lines* lines, int angle);
+  bool XY_rotate_lines(XY_lines* lines, int angle);
 
   /** @} */
 
@@ -989,11 +969,11 @@ extern "C"
    * Draw a collection of lines.
    *
    * \param lines is an \ref XY_lines pointer with a collection of lines to draw.
-   * \return On success: \ref XY_TRUE. On failure, \ref XY_FALSE, and sets
+   * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
    */
-  XY_bool XY_draw_lines(XY_lines* lines);
+  bool XY_draw_lines(XY_lines* lines);
 
   /**
    * Draw a single line using an XY_line struct.
@@ -1028,8 +1008,7 @@ extern "C"
  * \param b multiplicand
  * \return a multiplied by b, approximately
  */
-#define XY_mult(a, b) (((a) >> XY_FIXED_SHIFT_HALF) * \
-                       ((b) >> XY_FIXED_SHIFT_HALF))
+#define XY_mult(a, b) (((a) >> XY_FIXED_SHIFT_HALF) * ((b) >> XY_FIXED_SHIFT_HALF))
 
 /**
  * Divide one XY_fixed value by another.
@@ -1038,9 +1017,7 @@ extern "C"
  * \param b denominator
  * \return a divided by b, approximately.
  */
-#define XY_qdiv(a, b) (((a) /                         \
-                        ((b) >> XY_FIXED_SHIFT_HALF)) \
-                       << XY_FIXED_SHIFT_HALF)
+#define XY_qdiv(a, b) (((a) / ((b) >> XY_FIXED_SHIFT_HALF)) << XY_FIXED_SHIFT_HALF)
 
 /**
  * Divide one XY_fixed value by another.
@@ -1073,7 +1050,7 @@ extern "C"
 /**
  * Returns the integer (whole) part of 'a'.
  */
-#define XY_ipart(a) ((a)-XY_fpart(a))
+#define XY_ipart(a) ((a) - XY_fpart(a))
 
 /**
  * Rounds 'a' up to the nearest integer (whole).
@@ -1212,20 +1189,20 @@ extern "C"
    * of the intersection (if any) occurred; may be NULL to ignore.
    * \param result is a pointer to an XY_intersection variable into which
    * the type of intersection (if any) occurred; may be NULL to ignore.
-   * \return \ref XY_TRUE if the lines intersect or are coincident,
-   * \ref XY_FALSE if they do not intersect or are parallel.
+   * \return true if the lines intersect or are coincident,
+   * false if they do not intersect or are parallel.
    */
-  XY_bool XY_lines_intersect(XY_line line1, XY_line line2, XY_fixed* intersect_x, XY_fixed* intersect_y, XY_intersection* result);
+  bool XY_lines_intersect(XY_line line1, XY_line line2, XY_fixed* intersect_x, XY_fixed* intersect_y, XY_intersection* result);
 
   /**
    * Returns whether any lines in one group intersect any lines in another.
    *
    * \param lines1 is an \ref XY_lines pointer containing a collection of lines.
    * \param lines2 is an \ref XY_lines pointer containing a collection of lines.
-   * \return \ref XY_TRUE if any lines in 'lines1' intersect or are coincident
-   * with any lines in 'lines2', \ref XY_FALSE if not.
+   * \return true if any lines in 'lines1' intersect or are coincident
+   * with any lines in 'lines2', false if not.
    */
-  XY_bool XY_line_groups_intersect(XY_lines* lines1, XY_lines* lines2);
+  bool XY_line_groups_intersect(XY_lines* lines1, XY_lines* lines2);
 
   /** @} */
 
@@ -1237,5 +1214,5 @@ extern "C"
 }
 #endif
 
-#endif /* _CRTXY_H */
+#endif /* CRTXY_H */
 /** @} */

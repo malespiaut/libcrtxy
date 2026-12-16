@@ -3,6 +3,8 @@
 # Bill Kendrick <bill@newbreedsoftware.com>
 # August 9, 2008 - August 10, 2008
 
+CFLAGS += -std=c23 -D_DEFAULT_SOURCE -Wall -Wextra
+
 all:	gamma trig
 
 clean:
