@@ -484,14 +484,21 @@ extern "C"
 
 /**
  * Where system-wide (global) config file lives.
- * \todo Make config locations configurable at build (FIXME)
+ * Override at build time via the environment, e.g.
+ * <tt>CFLAGS='-D XY_INIT_LIB_CONFIG_FILE_GLOBAL="\"/etc/libcrtxy.conf\""' make</tt>
+ * (<tt>make CFLAGS=...</tt> on the command line would drop the Makefile's own flags).
+ * Only the library's build value is used; programs see their own.
  */
+#ifndef XY_INIT_LIB_CONFIG_FILE_GLOBAL
 #define XY_INIT_LIB_CONFIG_FILE_GLOBAL "./libcrtxy.conf"
+#endif
 /**
- * Where user's (local) config file lives.
- * \todo Make config locations configurable at build (FIXME)
+ * Where user's (local) config file lives, relative to $HOME.
+ * Overridable at build time like ::XY_INIT_LIB_CONFIG_FILE_GLOBAL.
  */
+#ifndef XY_INIT_LIB_CONFIG_FILE_LOCAL
 #define XY_INIT_LIB_CONFIG_FILE_LOCAL ".libcrtxyrc"
+#endif
 
   /** @} */
 
