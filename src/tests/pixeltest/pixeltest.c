@@ -11,7 +11,7 @@
 /* Library internals, not in crtxy.h. */
 extern uint16_t XY_gamma_screen_to_linear_2_2[256];
 extern uint8_t XY_gamma_linear_to_screen_2_2[65536];
-void putpixel_reala_16(SDL_Surface* surface, int x, int y, uint32_t pixel, XY_fixed alph, uint16_t* gamma_s2l, uint8_t* gamma_l2s);
+void putpixel_reala_16(SDL_Surface* surface, int x, int y, uint32_t pixel, int alph, uint16_t* gamma_s2l, uint8_t* gamma_l2s);
 
 int
 main(void)

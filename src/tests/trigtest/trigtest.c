@@ -18,8 +18,8 @@ main(void)
 
   for (int d = -720; d <= 720; ++d)
   {
-    XY_fixed want = (XY_fixed)lround(cos(d * M_PI / 180.0) * XY_FIXED_ONE);
-    XY_fixed got = XY_cos(d);
+    int want = (int)lround(cos(d * M_PI / 180.0) * XY_FIXED_ONE);
+    int got = XY_cos(d);
     if (got != want)
     {
       printf("XY_cos(%d) = %d, want %d\n", d, got, want);

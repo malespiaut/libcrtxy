@@ -22,16 +22,16 @@
 
 typedef struct rock_s
 {
-  XY_fixed x;
-  XY_fixed y;
-  XY_fixed xm;
-  XY_fixed ym;
+  int x;
+  int y;
+  int xm;
+  int ym;
   int color;
-  XY_fixed angle;
-  XY_fixed anglem;
+  int angle;
+  int anglem;
 } rock_t;
 
-void bounce(XY_fixed* a1, XY_fixed m1, XY_fixed* a2, XY_fixed m2);
+void bounce(int* a1, int m1, int* a2, int m2);
 
 int
 main(int argc, char* argv[])
@@ -102,10 +102,10 @@ main(int argc, char* argv[])
 
   bool done = false;
 
-  XY_fixed x = WIDTH / 2;
-  XY_fixed y = HEIGHT / 2;
-  XY_fixed xm = 0;
-  XY_fixed ym = 0;
+  int x = WIDTH / 2;
+  int y = HEIGHT / 2;
+  int xm = 0;
+  int ym = 0;
   int angle = 90;
 
   bool key_ccw = false;
@@ -253,12 +253,12 @@ main(int argc, char* argv[])
 
     int a = angle / 10;
 
-    XY_fixed x1 = x + XY_mult(XY_cos(a - 135), RADIUS);
-    XY_fixed y1 = y - XY_mult(XY_sin(a - 135), RADIUS);
-    XY_fixed x2 = x + XY_mult(XY_cos(a), RADIUS * 2);
-    XY_fixed y2 = y - XY_mult(XY_sin(a), RADIUS * 2);
-    XY_fixed x3 = x + XY_mult(XY_cos(a + 135), RADIUS);
-    XY_fixed y3 = y - XY_mult(XY_sin(a + 135), RADIUS);
+    int x1 = x + XY_mult(XY_cos(a - 135), RADIUS);
+    int y1 = y - XY_mult(XY_sin(a - 135), RADIUS);
+    int x2 = x + XY_mult(XY_cos(a), RADIUS * 2);
+    int y2 = y - XY_mult(XY_sin(a), RADIUS * 2);
+    int x3 = x + XY_mult(XY_cos(a + 135), RADIUS);
+    int y3 = y - XY_mult(XY_sin(a + 135), RADIUS);
 
     XY_start_lines(ship_lines);
     XY_add_line(ship_lines, x1, y1, x2, y2, white, XY_THIN);
@@ -269,9 +269,9 @@ main(int argc, char* argv[])
 
     if (key_thrust)
     {
-      XY_fixed r = RADIUS + (rand() % RADIUS);
-      XY_fixed x4 = x + XY_mult(XY_cos(a + 180), r);
-      XY_fixed y4 = y - XY_mult(XY_sin(a + 180), r);
+      int r = RADIUS + (rand() % RADIUS);
+      int x4 = x + XY_mult(XY_cos(a + 180), r);
+      int y4 = y - XY_mult(XY_sin(a + 180), r);
 
       int c = rand() % 3;
 
@@ -281,8 +281,8 @@ main(int argc, char* argv[])
 
     if (key_cw)
     {
-      XY_fixed x4 = x + XY_mult(XY_cos(a + 30), RADIUS * 2);
-      XY_fixed y4 = y - XY_mult(XY_sin(a + 30), RADIUS * 2);
+      int x4 = x + XY_mult(XY_cos(a + 30), RADIUS * 2);
+      int y4 = y - XY_mult(XY_sin(a + 30), RADIUS * 2);
 
       int c = rand() % 3;
 
@@ -290,8 +290,8 @@ main(int argc, char* argv[])
     }
     else if (key_ccw)
     {
-      XY_fixed x4 = x + XY_mult(XY_cos(a - 30), RADIUS * 2);
-      XY_fixed y4 = y - XY_mult(XY_sin(a - 30), RADIUS * 2);
+      int x4 = x + XY_mult(XY_cos(a - 30), RADIUS * 2);
+      int y4 = y - XY_mult(XY_sin(a - 30), RADIUS * 2);
 
       int c = rand() % 3;
 
@@ -345,18 +345,18 @@ main(int argc, char* argv[])
 }
 
 void
-bounce(XY_fixed* a1, XY_fixed m1, XY_fixed* a2, XY_fixed m2)
+bounce(int* a1, int m1, int* a2, int m2)
 {
-  XY_fixed v1 = *a1;
-  XY_fixed v2 = *a2;
+  int v1 = *a1;
+  int v2 = *a2;
 
   /*
     new_v1 = (v1 * (m1 - m2) + (2 * m2 * v2)) / (m1 + m2);
     new_v2 = (v2 * (m2 - m1) + (2 * m1 * v1)) / (m1 + m2);
   */
 
-  XY_fixed new_v1 = XY_div(XY_mult(v1, m1 - m2) + XY_mult(2 * m2, v2), m1 + m2);
-  XY_fixed new_v2 = XY_div(XY_mult(v2, m2 - m1) + XY_mult(2 * m1, v1), m1 + m2);
+  int new_v1 = XY_div(XY_mult(v1, m1 - m2) + XY_mult(2 * m2, v2), m1 + m2);
+  int new_v2 = XY_div(XY_mult(v2, m2 - m1) + XY_mult(2 * m1, v1), m1 + m2);
 
   *a1 = new_v1;
   *a2 = new_v2;

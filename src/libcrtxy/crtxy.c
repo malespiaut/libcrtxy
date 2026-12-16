@@ -21,8 +21,8 @@
 #define XY_DIRTY_RECT_STEP 128
 
 SDL_Surface* XY_screen;
-XY_fixed XY_canvasw;
-XY_fixed XY_canvash;
+int XY_canvasw;
+int XY_canvash;
 u32 XY_background_color;
 u8 XY_background_r;
 u8 XY_background_g;
@@ -44,7 +44,7 @@ int XY_dirty_rect_erasure_count;
 int XY_dirty_rect_max;
 bool XY_background_change;
 
-void (*putpixel)(SDL_Surface*, int, int, u32, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
+void (*putpixel)(SDL_Surface*, int, int, u32, int alph, u16* gamma_s2l, u8* gamma_l2s);
 u32 (*getpixel)(SDL_Surface* surface, int x, int y);
 SDL_Surface* (*scale_surf)(SDL_Surface* orig, int new_w, int new_h);
 
@@ -52,19 +52,19 @@ const char* XY_errstr_txt[NUM_XY_ERRS] = {"", "Bad argument to option", "Unknown
 
 /* Private functions and macros: */
 
-void blend(u8* dest_r, u8* dest_g, u8* dest_b, u8 src1_r, u8 src1_g, u8 src1_b, u8 src2_r, u8 src2_g, u8 src2_b, XY_fixed alpha, u16* gamma_s2l, u8* gamma_l2s);
+void blend(u8* dest_r, u8* dest_g, u8* dest_b, u8 src1_r, u8 src1_g, u8 src1_b, u8 src2_r, u8 src2_g, u8 src2_b, int alpha, u16* gamma_s2l, u8* gamma_l2s);
 
-void putpixel_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
-void putpixel_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
-void putpixel_32(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
+void putpixel_16(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s);
+void putpixel_24(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s);
+void putpixel_32(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s);
 
-void putpixel_fakea_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
-void putpixel_fakea_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
-void putpixel_fakea_32(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
+void putpixel_fakea_16(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s);
+void putpixel_fakea_24(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s);
+void putpixel_fakea_32(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s);
 
-void putpixel_reala_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
-void putpixel_reala_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
-void putpixel_reala_32(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
+void putpixel_reala_16(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s);
+void putpixel_reala_24(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s);
+void putpixel_reala_32(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s);
 
 u32 getpixel_16(SDL_Surface* surface, int x, int y);
 u32 getpixel_24(SDL_Surface* surface, int x, int y);
@@ -75,8 +75,8 @@ u32 getpixel_32(SDL_Surface* surface, int x, int y);
 SDL_Surface* scale_surf_best(SDL_Surface* orig, int new_w, int new_h);
 SDL_Surface* scale_surf_fast(SDL_Surface* orig, int new_w, int new_h);
 
-void XY_draw_line_xiaolinwu(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy2, XY_color color, u16* gamma_s2l, u8* gamma_l2s);
-void XY_draw_line_bresenham(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy2, XY_color);
+void XY_draw_line_xiaolinwu(int fsx1, int fsy1, int fsx2, int fsy2, XY_color color, u16* gamma_s2l, u8* gamma_l2s);
+void XY_draw_line_bresenham(int fsx1, int fsy1, int fsx2, int fsy2, XY_color);
 
 int XY_grab_envvar(char* v, int* i, int* o, char** s);
 void XY_complain_envvar(char* v, char* okay);
@@ -88,14 +88,14 @@ void XY_rects_combine(SDL_Rect* rects, int r1, int r2);
 
 /* Arrays init */
 
-XY_fixed XY_trig[91] = {0}; /* cos(0) * 65536 does not fit in u16 */
+int XY_trig[91] = {0}; /* cos(0) * 65536 does not fit in u16 */
 
 void
 XY_trig_init(void)
 {
   for (size i = 0; i < 91; ++i)
   {
-    XY_trig[i] = (XY_fixed)lround(cos(i * M_PI / 180.0) * XY_FIXED_ONE);
+    XY_trig[i] = (int)lround(cos(i * M_PI / 180.0) * XY_FIXED_ONE);
   }
 }
 
@@ -867,7 +867,7 @@ XY_load_options_from_file(char* fname, XY_options* opts, bool ignore_unknowns)
 }
 
 bool
-XY_init(XY_options* opts, XY_fixed canvasw, XY_fixed canvash)
+XY_init(XY_options* opts, int canvasw, int canvash)
 {
   /* Init arrays */
   XY_trig_init();
@@ -1201,7 +1201,7 @@ XY_free_bitmap(XY_bitmap* bitmap)
 }
 
 bool
-XY_set_background(XY_color color, XY_bitmap* bitmap, XY_fixed x, XY_fixed y, int posflags, int scaling)
+XY_set_background(XY_color color, XY_bitmap* bitmap, int x, int y, int posflags, int scaling)
 {
   int posx = 0;
   int posy = 0;
@@ -1331,16 +1331,16 @@ scale_surf_fast(SDL_Surface* orig, int new_w, int new_h)
   u8 g = 0;
   u8 b = 0;
   u8 a = 0;
-  void (*pp)(SDL_Surface*, int, int, u32, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s) = NULL;
+  void (*pp)(SDL_Surface*, int, int, u32, int alph, u16* gamma_s2l, u8* gamma_l2s) = NULL;
   u32 (*gp)(SDL_Surface* surface, int x, int y) = NULL;
 
   /* FIXME: Test whether orig is actually set: */
 
-  XY_fixed yscale = (orig->h << XY_FIXED_SHIFT) / new_h;
-  XY_fixed xscale = (orig->w << XY_FIXED_SHIFT) / new_w;
+  int yscale = (orig->h << XY_FIXED_SHIFT) / new_h;
+  int xscale = (orig->w << XY_FIXED_SHIFT) / new_w;
 
-  XY_fixed f_orig_w = orig->w << XY_FIXED_SHIFT;
-  XY_fixed f_orig_h = orig->h << XY_FIXED_SHIFT;
+  int f_orig_w = orig->w << XY_FIXED_SHIFT;
+  int f_orig_h = orig->h << XY_FIXED_SHIFT;
 
   SDL_Surface* s = SDL_CreateRGBSurface(orig->flags, /* SDL_SWSURFACE, */ new_w, new_h, orig->format->BitsPerPixel, orig->format->Rmask, orig->format->Gmask, orig->format->Bmask, orig->format->Amask);
   if (s == NULL)
@@ -1395,9 +1395,9 @@ scale_surf_fast(SDL_Surface* orig, int new_w, int new_h)
 
       int tmp = 0;
 
-      for (XY_fixed src_y = y * yscale; src_y < y * yscale + yscale && src_y < f_orig_h; src_y += XY_FIXED_ONE)
+      for (int src_y = y * yscale; src_y < y * yscale + yscale && src_y < f_orig_h; src_y += XY_FIXED_ONE)
       {
-        for (XY_fixed src_x = x * xscale; src_x < x * xscale + xscale && src_x < f_orig_w; src_x += XY_FIXED_ONE)
+        for (int src_x = x * xscale; src_x < x * xscale + xscale && src_x < f_orig_w; src_x += XY_FIXED_ONE)
         {
           SDL_GetRGBA(gp(orig, src_x >> XY_FIXED_SHIFT, src_y >> XY_FIXED_SHIFT), orig->format, &r, &g, &b, &a);
 
@@ -1417,7 +1417,7 @@ scale_surf_fast(SDL_Surface* orig, int new_w, int new_h)
         tg = tg / tmp;
         ta = (ta * XY_FIXED_ONE) / tmp;
 
-        pp(s, x, y, SDL_MapRGB(s->format, (u8)tr, (u8)tg, (u8)tb), (XY_fixed)ta, NULL, NULL);
+        pp(s, x, y, SDL_MapRGB(s->format, (u8)tr, (u8)tg, (u8)tb), (int)ta, NULL, NULL);
       }
     }
   }
@@ -1626,7 +1626,7 @@ XY_start_lines(XY_lines* lines)
 }
 
 bool
-XY_add_line(XY_lines* lines, XY_fixed x1, XY_fixed y1, XY_fixed x2, XY_fixed y2, XY_color color, XY_fixed thickness)
+XY_add_line(XY_lines* lines, int x1, int y1, int x2, int y2, XY_color color, int thickness)
 {
   if (lines == NULL)
   {
@@ -1661,7 +1661,7 @@ XY_add_line(XY_lines* lines, XY_fixed x1, XY_fixed y1, XY_fixed x2, XY_fixed y2,
 }
 
 bool
-XY_translate_lines(XY_lines* lines, XY_fixed x, XY_fixed y)
+XY_translate_lines(XY_lines* lines, int x, int y)
 {
   if (lines == NULL || lines->lines == NULL)
   {
@@ -1681,7 +1681,7 @@ XY_translate_lines(XY_lines* lines, XY_fixed x, XY_fixed y)
 }
 
 bool
-XY_scale_lines(XY_lines* lines, XY_fixed xscale, XY_fixed yscale)
+XY_scale_lines(XY_lines* lines, int xscale, int yscale)
 {
   if (lines == NULL || lines->lines == NULL)
   {
@@ -1753,7 +1753,7 @@ XY_draw_one_line(XY_line line)
 }
 
 void
-XY_draw_line(XY_fixed x1, XY_fixed y1, XY_fixed x2, XY_fixed y2, XY_color color, XY_fixed thickness)
+XY_draw_line(int x1, int y1, int x2, int y2, XY_color color, int thickness)
 {
   int sx1 = 0;
   int sy1 = 0;
@@ -1768,10 +1768,10 @@ XY_draw_line(XY_fixed x1, XY_fixed y1, XY_fixed x2, XY_fixed y2, XY_color color,
   XY_canvas_to_screen(x1, y1, &sx1, &sy1);
   XY_canvas_to_screen(x2, y2, &sx2, &sy2);
 
-  XY_fixed fsx1 = sx1 << XY_FIXED_SHIFT;
-  XY_fixed fsy1 = sy1 << XY_FIXED_SHIFT;
-  XY_fixed fsx2 = sx2 << XY_FIXED_SHIFT;
-  XY_fixed fsy2 = sy2 << XY_FIXED_SHIFT;
+  int fsx1 = sx1 << XY_FIXED_SHIFT;
+  int fsy1 = sy1 << XY_FIXED_SHIFT;
+  int fsx2 = sx2 << XY_FIXED_SHIFT;
+  int fsy2 = sy2 << XY_FIXED_SHIFT;
 
   /* FIXME: Take thickness into account! */
 
@@ -1795,7 +1795,7 @@ XY_draw_line(XY_fixed x1, XY_fixed y1, XY_fixed x2, XY_fixed y2, XY_color color,
 }
 
 void
-XY_draw_line_xiaolinwu(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy2, XY_color color, u16* gamma_s2l, u8* gamma_l2s)
+XY_draw_line_xiaolinwu(int fsx1, int fsy1, int fsx2, int fsy2, XY_color color, u16* gamma_s2l, u8* gamma_l2s)
 {
   u32 sdlcolor = XY_color_to_sdl_color(color);
 
@@ -1805,17 +1805,17 @@ XY_draw_line_xiaolinwu(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy
   }
 
   u8 alph = (color & 0xff);
-  XY_fixed fixed_alph = (alph << XY_FIXED_SHIFT) / 255;
+  int fixed_alph = (alph << XY_FIXED_SHIFT) / 255;
 
-  XY_fixed dx = fsx2 - fsx1;
-  XY_fixed dy = fsy2 - fsy1;
+  int dx = fsx2 - fsx1;
+  int dy = fsy2 - fsy1;
 
   if (abs(dx) > abs(dy))
   {
     /* "Horizontal" lines */
     if (fsx2 < fsx1)
     {
-      XY_fixed ftmp = fsx1;
+      int ftmp = fsx1;
       fsx1 = fsx2;
       fsx2 = ftmp;
 
@@ -1824,31 +1824,31 @@ XY_draw_line_xiaolinwu(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy
       fsy2 = ftmp;
     }
 
-    XY_fixed gradient = XY_div(dy, dx);
+    int gradient = XY_div(dy, dx);
 
     /* First endpoint */
-    XY_fixed xend = XY_round(fsx1);
+    int xend = XY_round(fsx1);
 
-    XY_fixed yend = fsy1 + XY_mult(gradient, xend - fsx1);
-    XY_fixed xgap = XY_rfpart(fsx1 + XY_FIXED_HALF);
-    XY_fixed xpxl1 = xend >> XY_FIXED_SHIFT;
-    XY_fixed ypxl1 = XY_ipart(yend) >> XY_FIXED_SHIFT;
+    int yend = fsy1 + XY_mult(gradient, xend - fsx1);
+    int xgap = XY_rfpart(fsx1 + XY_FIXED_HALF);
+    int xpxl1 = xend >> XY_FIXED_SHIFT;
+    int ypxl1 = XY_ipart(yend) >> XY_FIXED_SHIFT;
 
-    XY_fixed brightness1 = XY_mult(XY_rfpart(yend), xgap);
-    XY_fixed brightness2 = XY_mult(XY_fpart(yend), xgap);
+    int brightness1 = XY_mult(XY_rfpart(yend), xgap);
+    int brightness2 = XY_mult(XY_fpart(yend), xgap);
 
     putpixel(XY_screen, xpxl1, ypxl1, sdlcolor, XY_mult(brightness1, fixed_alph), gamma_s2l, gamma_l2s);
     putpixel(XY_screen, xpxl1, ypxl1 + 1, sdlcolor, XY_mult(brightness2, fixed_alph), gamma_s2l, gamma_l2s);
 
-    XY_fixed intery = yend + gradient;
+    int intery = yend + gradient;
 
     /* Second endpoint */
     xend = XY_round(fsx2);
 
     yend = fsy2 + XY_mult(gradient, xend - fsx2);
     xgap = XY_fpart(fsx2 + XY_FIXED_HALF);
-    XY_fixed xpxl2 = xend >> XY_FIXED_SHIFT;
-    XY_fixed ypxl2 = XY_ipart(yend) >> XY_FIXED_SHIFT;
+    int xpxl2 = xend >> XY_FIXED_SHIFT;
+    int ypxl2 = XY_ipart(yend) >> XY_FIXED_SHIFT;
 
     brightness1 = XY_mult(XY_rfpart(yend), xgap);
     brightness2 = XY_mult(XY_fpart(yend), xgap);
@@ -1857,7 +1857,7 @@ XY_draw_line_xiaolinwu(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy
     putpixel(XY_screen, xpxl2, ypxl2 + 1, sdlcolor, XY_mult(brightness2, fixed_alph), gamma_s2l, gamma_l2s);
 
     /* Main loop */
-    for (XY_fixed x = xpxl1 + 1; x < xpxl2; x++)
+    for (int x = xpxl1 + 1; x < xpxl2; x++)
     {
       brightness1 = XY_rfpart(intery);
       brightness2 = XY_fpart(intery);
@@ -1873,7 +1873,7 @@ XY_draw_line_xiaolinwu(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy
     /* "Vertical" lines */
     if (fsy2 < fsy1)
     {
-      XY_fixed ftmp = fsx1;
+      int ftmp = fsx1;
       fsx1 = fsx2;
       fsx2 = ftmp;
 
@@ -1882,31 +1882,31 @@ XY_draw_line_xiaolinwu(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy
       fsy2 = ftmp;
     }
 
-    XY_fixed gradient = XY_div(dx, dy);
+    int gradient = XY_div(dx, dy);
 
     /* First endpoint */
-    XY_fixed yend = XY_round(fsy1);
+    int yend = XY_round(fsy1);
 
-    XY_fixed xend = fsx1 + XY_mult(gradient, yend - fsy1);
-    XY_fixed ygap = XY_rfpart(fsy1 + XY_FIXED_HALF);
-    XY_fixed xpxl1 = XY_ipart(xend) >> XY_FIXED_SHIFT;
-    XY_fixed ypxl1 = yend >> XY_FIXED_SHIFT;
+    int xend = fsx1 + XY_mult(gradient, yend - fsy1);
+    int ygap = XY_rfpart(fsy1 + XY_FIXED_HALF);
+    int xpxl1 = XY_ipart(xend) >> XY_FIXED_SHIFT;
+    int ypxl1 = yend >> XY_FIXED_SHIFT;
 
-    XY_fixed brightness1 = XY_mult(XY_rfpart(xend), ygap);
-    XY_fixed brightness2 = XY_mult(XY_fpart(xend), ygap);
+    int brightness1 = XY_mult(XY_rfpart(xend), ygap);
+    int brightness2 = XY_mult(XY_fpart(xend), ygap);
 
     putpixel(XY_screen, xpxl1, ypxl1, sdlcolor, XY_mult(brightness1, fixed_alph), gamma_s2l, gamma_l2s);
     putpixel(XY_screen, xpxl1 + 1, ypxl1, sdlcolor, XY_mult(brightness2, fixed_alph), gamma_s2l, gamma_l2s);
 
-    XY_fixed interx = xend + gradient;
+    int interx = xend + gradient;
 
     /* Second endpoint */
     yend = XY_round(fsy2);
 
     xend = fsx2 + XY_mult(gradient, yend - fsy2);
     ygap = XY_fpart(fsy2 + XY_FIXED_HALF);
-    XY_fixed xpxl2 = XY_ipart(xend) >> XY_FIXED_SHIFT;
-    XY_fixed ypxl2 = yend >> XY_FIXED_SHIFT;
+    int xpxl2 = XY_ipart(xend) >> XY_FIXED_SHIFT;
+    int ypxl2 = yend >> XY_FIXED_SHIFT;
 
     brightness1 = XY_mult(XY_rfpart(xend), ygap);
     brightness2 = XY_mult(XY_fpart(xend), ygap);
@@ -1915,7 +1915,7 @@ XY_draw_line_xiaolinwu(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy
     putpixel(XY_screen, xpxl2 + 1, ypxl2, sdlcolor, XY_mult(brightness2, fixed_alph), gamma_s2l, gamma_l2s);
 
     /* Main loop */
-    for (XY_fixed y = ypxl1 + 1; y < ypxl2; y++)
+    for (int y = ypxl1 + 1; y < ypxl2; y++)
     {
       brightness1 = XY_rfpart(interx);
       brightness2 = XY_fpart(interx);
@@ -1934,10 +1934,10 @@ XY_draw_line_xiaolinwu(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy
 }
 
 void
-XY_draw_line_bresenham(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy2, XY_color color)
+XY_draw_line_bresenham(int fsx1, int fsy1, int fsx2, int fsy2, XY_color color)
 {
   u32 sdlcolor = XY_color_to_sdl_color(color);
-  XY_fixed alph = ((color & 0xff) << XY_FIXED_SHIFT) / 255;
+  int alph = ((color & 0xff) << XY_FIXED_SHIFT) / 255;
 
   if (SDL_MUSTLOCK(XY_screen))
   {
@@ -1946,14 +1946,14 @@ XY_draw_line_bresenham(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy
 
   /* FIXME: clip!  if (XY_clip(&sx1, &sy1, &sx2, &sy2)) */
   {
-    XY_fixed dx = fsx2 - fsx1;
-    XY_fixed dy = fsy2 - fsy1;
+    int dx = fsx2 - fsx1;
+    int dy = fsy2 - fsy1;
 
     if (dx != 0)
     {
-      XY_fixed m = XY_div(dy, dx);
+      int m = XY_div(dy, dx);
 
-      XY_fixed b = fsy1 - XY_mult(m, fsx1);
+      int b = fsy1 - XY_mult(m, fsx1);
 
       if (fsx2 >= fsx1)
       {
@@ -2014,12 +2014,12 @@ XY_draw_line_bresenham(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy
 
 /* FIXME: Can probably just be a macro */
 void
-XY_draw_point(XY_fixed x, XY_fixed y, XY_color color, XY_fixed thickness)
+XY_draw_point(int x, int y, XY_color color, int thickness)
 {
   XY_draw_line(x, y, x, y, color, thickness);
 }
 
-XY_fixed
+int
 XY_cos(int degrees)
 {
   while (degrees >= 360)
@@ -2052,39 +2052,39 @@ XY_cos(int degrees)
   }
 }
 
-XY_fixed
+int
 XY_screenx_to_canvasx(int sx)
 {
   return (sx * XY_canvasw) / XY_screen->w;
 }
 
-XY_fixed
+int
 XY_screeny_to_canvasy(int sy)
 {
   return (sy * XY_canvash) / XY_screen->h;
 }
 
 void
-XY_screen_to_canvas(int sx, int sy, XY_fixed* cx, XY_fixed* cy)
+XY_screen_to_canvas(int sx, int sy, int* cx, int* cy)
 {
   *cx = XY_screenx_to_canvasx(sx);
   *cy = XY_screeny_to_canvasy(sy);
 }
 
 int
-XY_canvasx_to_screenx(XY_fixed cx)
+XY_canvasx_to_screenx(int cx)
 {
   return ((cx >> XY_FIXED_SHIFT_HALF) * XY_screen->w) / (XY_canvasw >> XY_FIXED_SHIFT_HALF);
 }
 
 int
-XY_canvasy_to_screeny(XY_fixed cy)
+XY_canvasy_to_screeny(int cy)
 {
   return ((cy >> XY_FIXED_SHIFT_HALF) * XY_screen->h) / (XY_canvash >> XY_FIXED_SHIFT_HALF);
 }
 
 void
-XY_canvas_to_screen(XY_fixed cx, XY_fixed cy, int* sx, int* sy)
+XY_canvas_to_screen(int cx, int cy, int* sx, int* sy)
 {
   *sx = XY_canvasx_to_screenx(cx);
   *sy = XY_canvasy_to_screeny(cy);
@@ -2103,7 +2103,7 @@ XY_get_screenh(void)
 }
 
 void
-putpixel_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
+putpixel_16(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   (void)gamma_s2l;
   (void)gamma_l2s;
@@ -2118,7 +2118,7 @@ putpixel_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* g
 }
 
 void
-putpixel_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
+putpixel_24(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   (void)gamma_s2l;
   (void)gamma_l2s;
@@ -2144,7 +2144,7 @@ putpixel_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* g
 }
 
 void
-putpixel_32(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
+putpixel_32(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   (void)gamma_s2l;
   (void)gamma_l2s;
@@ -2159,15 +2159,15 @@ putpixel_32(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* g
 }
 
 void
-blend(u8* dest_r, u8* dest_g, u8* dest_b, u8 src1_r, u8 src1_g, u8 src1_b, u8 src2_r, u8 src2_g, u8 src2_b, XY_fixed alpha, u16* gamma_s2l, u8* gamma_l2s)
+blend(u8* dest_r, u8* dest_g, u8* dest_b, u8 src1_r, u8 src1_g, u8 src1_b, u8 src2_r, u8 src2_g, u8 src2_b, int alpha, u16* gamma_s2l, u8* gamma_l2s)
 {
-  XY_fixed antialpha = XY_FIXED_ONE - alpha;
+  int antialpha = XY_FIXED_ONE - alpha;
 
   if (gamma_s2l == NULL || gamma_l2s == NULL)
   {
-    *dest_r = ((XY_fixed)(src1_r * alpha) + (XY_fixed)(src2_r * antialpha)) >> XY_FIXED_SHIFT;
-    *dest_g = ((XY_fixed)(src1_g * alpha) + (XY_fixed)(src2_g * antialpha)) >> XY_FIXED_SHIFT;
-    *dest_b = ((XY_fixed)(src1_b * alpha) + (XY_fixed)(src2_b * antialpha)) >> XY_FIXED_SHIFT;
+    *dest_r = ((int)(src1_r * alpha) + (int)(src2_r * antialpha)) >> XY_FIXED_SHIFT;
+    *dest_g = ((int)(src1_g * alpha) + (int)(src2_g * antialpha)) >> XY_FIXED_SHIFT;
+    *dest_b = ((int)(src1_b * alpha) + (int)(src2_b * antialpha)) >> XY_FIXED_SHIFT;
   }
   else
   {
@@ -2178,7 +2178,7 @@ blend(u8* dest_r, u8* dest_g, u8* dest_b, u8 src1_r, u8 src1_g, u8 src1_b, u8 sr
 }
 
 void
-putpixel_fakea_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
+putpixel_fakea_16(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 2;
   u8 r1 = 0;
@@ -2210,7 +2210,7 @@ putpixel_fakea_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, 
 }
 
 void
-putpixel_fakea_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
+putpixel_fakea_24(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 3;
   u8 r1 = 0;
@@ -2253,7 +2253,7 @@ putpixel_fakea_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, 
 }
 
 void
-putpixel_fakea_32(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
+putpixel_fakea_32(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 4;
   u8 r1 = 0;
@@ -2285,7 +2285,7 @@ putpixel_fakea_32(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, 
 }
 
 void
-putpixel_reala_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
+putpixel_reala_16(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 2;
   u8 r1 = 0;
@@ -2323,7 +2323,7 @@ putpixel_reala_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, 
 }
 
 void
-putpixel_reala_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
+putpixel_reala_24(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 3;
   u8 r1 = 0;
@@ -2380,7 +2380,7 @@ putpixel_reala_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, 
 }
 
 void
-putpixel_reala_32(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
+putpixel_reala_32(SDL_Surface* surface, int x, int y, u32 pixel, int alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 4;
   u8 r1 = 0;
@@ -2705,17 +2705,17 @@ XY_rects_combine(SDL_Rect* rects, int r1, int r2)
    http://www.alienryderflex.com/intersect/ */
 
 bool
-XY_lines_intersect(XY_line line1, XY_line line2, XY_fixed* intersect_x, XY_fixed* intersect_y, XY_intersection* result)
+XY_lines_intersect(XY_line line1, XY_line line2, int* intersect_x, int* intersect_y, XY_intersection* result)
 {
-  XY_fixed Ax = line1.x1;
-  XY_fixed Ay = line1.y1;
-  XY_fixed Bx = line1.x2;
-  XY_fixed By = line1.y2;
+  int Ax = line1.x1;
+  int Ay = line1.y1;
+  int Bx = line1.x2;
+  int By = line1.y2;
 
-  XY_fixed Cx = line2.x1;
-  XY_fixed Cy = line2.y1;
-  XY_fixed Dx = line2.x2;
-  XY_fixed Dy = line2.y2;
+  int Cx = line2.x1;
+  int Cy = line2.y1;
+  int Dx = line2.x2;
+  int Dy = line2.y2;
 
   if ((Ax == Bx && Ay == By) || (Cx == Dx && Cy == Dy))
   {
@@ -2748,13 +2748,13 @@ XY_lines_intersect(XY_line line1, XY_line line2, XY_fixed* intersect_x, XY_fixed
   Dy -= Ay;
 
   /* Discover the length of segment A-B */
-  XY_fixed distAB = XY_sqrt(XY_mult(Bx, Bx) + XY_mult(By, By));
+  int distAB = XY_sqrt(XY_mult(Bx, Bx) + XY_mult(By, By));
 
   /* Step 2: Rotate the system so that point B is on the positive X axis */
-  XY_fixed theCos = XY_div(Bx, distAB);
-  XY_fixed theSin = XY_div(By, distAB);
+  int theCos = XY_div(Bx, distAB);
+  int theSin = XY_div(By, distAB);
 
-  XY_fixed newX = XY_mult(Cx, theCos) + XY_mult(Cy, theSin);
+  int newX = XY_mult(Cx, theCos) + XY_mult(Cy, theSin);
   Cy = XY_mult(Cy, theCos) - XY_mult(Cx, theSin);
   Cx = newX;
 
@@ -2773,7 +2773,7 @@ XY_lines_intersect(XY_line line1, XY_line line2, XY_fixed* intersect_x, XY_fixed
   }
 
   /* Step 3: Discover the position of the intersection point along line A-B */
-  XY_fixed ABpos = Dx + XY_div(XY_mult(Cx - Dx, Dy), Dy - Cy);
+  int ABpos = Dx + XY_div(XY_mult(Cx - Dx, Dy), Dy - Cy);
 
   if (ABpos < 0 || ABpos > distAB)
   {
@@ -2811,17 +2811,17 @@ XY_lines_intersect(XY_line line1, XY_line line2, XY_fixed* intersect_x, XY_fixed
    http://gameprogrammer.com/4-fixed.html
    Added 'oldroot' hack to avoid infinite loop -bjk 2009.10.09 */
 
-XY_fixed
-XY_sqrt(XY_fixed i)
+int
+XY_sqrt(int i)
 {
   if (i < XY_FIXED_ONE)
   {
     return 0;
   }
 
-  XY_fixed root = i;
-  XY_fixed next = i >> 2;
-  XY_fixed oldroot = 0;
+  int root = i;
+  int next = i >> 2;
+  int oldroot = 0;
 
   do
   {
@@ -2841,28 +2841,28 @@ XY_sqrt(XY_fixed i)
 
 #if 0
 bool
-XY_lines_intersect(XY_line line1, XY_line line2, XY_fixed* intersect_x, XY_fixed* intersect_y, XY_intersection* result)
+XY_lines_intersect(XY_line line1, XY_line line2, int* intersect_x, int* intersect_y, XY_intersection* result)
 {
-  XY_fixed x1 = line1.x1;
-  XY_fixed y1 = line1.y1;
-  XY_fixed x2 = line1.x2;
-  XY_fixed y2 = line1.y2;
-  XY_fixed x3 = line2.x1;
-  XY_fixed y3 = line2.y1;
-  XY_fixed x4 = line2.x2;
-  XY_fixed y4 = line2.y2;
+  int x1 = line1.x1;
+  int y1 = line1.y1;
+  int x2 = line1.x2;
+  int y2 = line1.y2;
+  int x3 = line2.x1;
+  int y3 = line2.y1;
+  int x4 = line2.x2;
+  int y4 = line2.y2;
 
   /* Compute a1, b1, c1, where line joining points 1 and 2
      is "a1 x  +  b1 y  +  c1  =  0".  */
 
-  XY_fixed a1 = y2 - y1;
-  XY_fixed b1 = x1 - x2;
-  XY_fixed c1 = XY_mult(x2, y1) - XY_mult(x1, y2);
+  int a1 = y2 - y1;
+  int b1 = x1 - x2;
+  int c1 = XY_mult(x2, y1) - XY_mult(x1, y2);
 
   /* Compute r3 and r4 ('sign' values). */
 
-  XY_fixed r3 = XY_mult(a1, x3) + XY_mult(b1, y3) + c1;
-  XY_fixed r4 = XY_mult(a1, x4) + XY_mult(b1, y4) + c1;
+  int r3 = XY_mult(a1, x3) + XY_mult(b1, y3) + c1;
+  int r4 = XY_mult(a1, x4) + XY_mult(b1, y4) + c1;
 
   /* Check signs of r3 and r4.  If both point 3 and point 4 lie on
      same side of line 1, the line segments do not intersect. */
@@ -2879,14 +2879,14 @@ XY_lines_intersect(XY_line line1, XY_line line2, XY_fixed* intersect_x, XY_fixed
 
   /* Compute a2, b2, c2 */
 
-  XY_fixed a2 = y4 - y3;
-  XY_fixed b2 = x3 - x4;
-  XY_fixed c2 = XY_mult(x4, y3) - XY_mult(x3, y4);
+  int a2 = y4 - y3;
+  int b2 = x3 - x4;
+  int c2 = XY_mult(x4, y3) - XY_mult(x3, y4);
 
   /* Compute r1 and r2 */
 
-  XY_fixed r1 = XY_mult(a2, x1) + XY_mult(b2, y1) + c2;
-  XY_fixed r2 = XY_mult(a2, x2) + XY_mult(b2, y2) + c2;
+  int r1 = XY_mult(a2, x1) + XY_mult(b2, y1) + c2;
+  int r2 = XY_mult(a2, x2) + XY_mult(b2, y2) + c2;
 
   /* Check signs of r1 and r2.  If both point 1 and point 2 lie
      on same side of second line segment, the line segments do
@@ -2904,9 +2904,9 @@ XY_lines_intersect(XY_line line1, XY_line line2, XY_fixed* intersect_x, XY_fixed
 
   /* Line segments intersect: compute intersection point. */
 
-  XY_fixed denom = XY_mult(a1, b2) - XY_mult(a2, b1);
-  XY_fixed numa = XY_mult(b1, c2) - XY_mult(b2, c1);
-  XY_fixed numb = XY_mult(a2, c1) - XY_mult(a1, c2);
+  int denom = XY_mult(a1, b2) - XY_mult(a2, b1);
+  int numa = XY_mult(b1, c2) - XY_mult(b2, c1);
+  int numb = XY_mult(a2, c1) - XY_mult(a1, c2);
   if (denom <= XY_FIXED_DIV_ZERO)
   {
     if (result != NULL)
@@ -2924,16 +2924,16 @@ XY_lines_intersect(XY_line line1, XY_line line2, XY_fixed* intersect_x, XY_fixed
     return false;
   }
 
-  XY_fixed offset = ((denom < 0) ? -(denom / 2) : (denom / 2));
+  int offset = ((denom < 0) ? -(denom / 2) : (denom / 2));
 
   /* The denom/2 is to get rounding instead of truncating.  It
      is added or subtracted to the numerator, depending upon the
      sign of the numerator. */
 
-  XY_fixed ua = XY_div((XY_mult((x4 - x3), (y1 - y3)) - XY_mult((y4 - y3), (x1 - x3))), (XY_mult((y4 - y3), (x2 - x1)) - XY_mult((x4 - x3), (y2 - y1))));
+  int ua = XY_div((XY_mult((x4 - x3), (y1 - y3)) - XY_mult((y4 - y3), (x1 - x3))), (XY_mult((y4 - y3), (x2 - x1)) - XY_mult((x4 - x3), (y2 - y1))));
 
-  XY_fixed x = x1 + XY_mult(ua, (x2 - x1));
-  XY_fixed y = y1 + XY_mult(ua, (y2 - x1));
+  int x = x1 + XY_mult(ua, (x2 - x1));
+  int y = y1 + XY_mult(ua, (y2 - x1));
 
   /* FIXME: Remove debug: */
   /* printf("%d,%d - %d,%d  and  %d,%d - %d,%d  intersect at %d,%d\n", x1, y1, x2, y2, x3, y3, x4, y4, x, y); */

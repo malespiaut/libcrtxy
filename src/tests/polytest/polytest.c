@@ -14,16 +14,16 @@
 typedef struct point_s
 {
   bool alive;
-  XY_fixed x;
-  XY_fixed y;
+  int x;
+  int y;
 } point_t;
 
 #define MAX_POINTS 100
 
 point_t points[MAX_POINTS];
 
-void add_point(XY_fixed x, XY_fixed y);
-bool handle_intersect(XY_lines* lines, XY_fixed x1, XY_fixed y1, XY_fixed* x2, XY_fixed* y2);
+void add_point(int x, int y);
+bool handle_intersect(XY_lines* lines, int x1, int y1, int* x2, int* y2);
 
 int
 main(int argc, char* argv[])
@@ -72,8 +72,8 @@ main(int argc, char* argv[])
 
   XY_lines* lines = XY_new_lines();
 
-  XY_fixed new_line_x = 0;
-  XY_fixed new_line_y = 0;
+  int new_line_x = 0;
+  int new_line_y = 0;
   bool click = false;
   int ticks = 0;
   int tick_speed = 1;
@@ -132,13 +132,13 @@ main(int argc, char* argv[])
       }
       else if (event.type == SDL_MOUSEMOTION && click)
       {
-        XY_fixed x1 = new_line_x;
-        XY_fixed y1 = new_line_y;
+        int x1 = new_line_x;
+        int y1 = new_line_y;
 
-        XY_fixed x2 = XY_screenx_to_canvasx(event.button.x);
-        XY_fixed y2 = XY_screenx_to_canvasx(event.button.y);
+        int x2 = XY_screenx_to_canvasx(event.button.x);
+        int y2 = XY_screenx_to_canvasx(event.button.y);
 
-        XY_fixed dist = XY_sqrt(XY_mult(x2 - x1, x2 - x1) + XY_mult(y2 - y1, y2 - y1));
+        int dist = XY_sqrt(XY_mult(x2 - x1, x2 - x1) + XY_mult(y2 - y1, y2 - y1));
 
         if (dist > XY_FIXED_ONE)
         {
@@ -180,10 +180,10 @@ main(int argc, char* argv[])
 }
 
 bool
-handle_intersect(XY_lines* lines, XY_fixed x1, XY_fixed y1, XY_fixed* x2, XY_fixed* y2)
+handle_intersect(XY_lines* lines, int x1, int y1, int* x2, int* y2)
 {
-  XY_fixed newx = 0;
-  XY_fixed newy = 0;
+  int newx = 0;
+  int newy = 0;
   XY_intersection result = XY_INTERSECTION_NONE;
 
   XY_line l = {.x1 = x1, .y1 = y1, .x2 = *x2, .y2 = *y2};
@@ -219,7 +219,7 @@ handle_intersect(XY_lines* lines, XY_fixed x1, XY_fixed y1, XY_fixed* x2, XY_fix
 }
 
 void
-add_point(XY_fixed x, XY_fixed y)
+add_point(int x, int y)
 {
   int found = -1;
 
