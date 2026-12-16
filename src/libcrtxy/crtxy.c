@@ -1819,30 +1819,37 @@ XY_draw_line(i32 x1, i32 y1, i32 x2, i32 y2, XY_color color, i32 thickness)
   XY_canvas_to_screen(x1, y1, &sx1, &sy1);
   XY_canvas_to_screen(x2, y2, &sx2, &sy2);
 
-  i32 fsx1 = sx1 << XY_FIXED_SHIFT;
-  i32 fsy1 = sy1 << XY_FIXED_SHIFT;
-  i32 fsx2 = sx2 << XY_FIXED_SHIFT;
-  i32 fsy2 = sy2 << XY_FIXED_SHIFT;
+  /* Thickness is in screen pixels: draw that many 1-pixel lines side by side along the minor axis. */
+  int count = thickness >> XY_FIXED_SHIFT;
+  bool x_major = abs(sx2 - sx1) >= abs(sy2 - sy1);
 
-  /* FIXME: Take thickness into account! */
-
-  if (XY_antialias)
+  for (int offset = -(count - 1) / 2; offset <= count / 2; offset++)
   {
-    if (XY_gamma_correction)
+    int ox = x_major ? 0 : offset;
+    int oy = x_major ? offset : 0;
+    i32 fsx1 = (sx1 + ox) << XY_FIXED_SHIFT;
+    i32 fsy1 = (sy1 + oy) << XY_FIXED_SHIFT;
+    i32 fsx2 = (sx2 + ox) << XY_FIXED_SHIFT;
+    i32 fsy2 = (sy2 + oy) << XY_FIXED_SHIFT;
+
+    if (XY_antialias)
     {
-      XY_draw_line_xiaolinwu(fsx1, fsy1, fsx2, fsy2, color, XY_gamma_screen_to_linear_2_2, XY_gamma_linear_to_screen_2_2);
+      if (XY_gamma_correction)
+      {
+        XY_draw_line_xiaolinwu(fsx1, fsy1, fsx2, fsy2, color, XY_gamma_screen_to_linear_2_2, XY_gamma_linear_to_screen_2_2);
+      }
+      else
+      {
+        XY_draw_line_xiaolinwu(fsx1, fsy1, fsx2, fsy2, color, NULL, NULL);
+      }
     }
     else
     {
-      XY_draw_line_xiaolinwu(fsx1, fsy1, fsx2, fsy2, color, NULL, NULL);
+      XY_draw_line_bresenham(fsx1, fsy1, fsx2, fsy2, color);
     }
-  }
-  else
-  {
-    XY_draw_line_bresenham(fsx1, fsy1, fsx2, fsy2, color);
-  }
 
-  XY_add_dirty_rect(sx1, sy1, sx2 + 1, sy2 + 1);
+    XY_add_dirty_rect(sx1 + ox, sy1 + oy, sx2 + ox + 1, sy2 + oy + 1);
+  }
 }
 
 void

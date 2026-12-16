@@ -404,7 +404,7 @@ extern "C"
     int32_t x2;        /**< X coordinate of line end point */
     int32_t y2;        /**< Y coordinate of line end point */
     XY_color color;    /**< Color of line */
-    int32_t thickness; /**< Thickness of line \todo Implement thick lines */
+    int32_t thickness; /**< Thickness of line, in screen pixels */
   } XY_line;
 
   /**
