@@ -645,6 +645,7 @@ XY_load_options(XY_options* opts)
     sprintf(fname, "%s/%s", getenv("HOME"), XY_INIT_LIB_CONFIG_FILE_LOCAL);
 
     res = XY_load_options_from_file(fname, opts, false);
+    free(fname);
     if (res == false && XY_err_code != XY_ERR_FILE_CANT_OPEN)
     {
       return false;
