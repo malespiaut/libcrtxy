@@ -78,7 +78,7 @@ SDL_Surface* scale_surf_fast(SDL_Surface* orig, int new_w, int new_h);
 void XY_draw_line_xiaolinwu(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy2, XY_color color, u16* gamma_s2l, u8* gamma_l2s);
 void XY_draw_line_bresenham(XY_fixed fsx1, XY_fixed fsy1, XY_fixed fsx2, XY_fixed fsy2, XY_color);
 
-int XY_grab_envvar(char* v, int* i, int* o, char* s);
+int XY_grab_envvar(char* v, int* i, int* o, char** s);
 void XY_complain_envvar(char* v, char* okay);
 
 void XY_add_dirty_rect(int x1, int y1, int x2, int y2);
@@ -140,17 +140,17 @@ XY_default_options(XY_options* opts)
 }
 
 int
-XY_grab_envvar(char* v, int* i, int* o, char* s)
+XY_grab_envvar(char* v, int* i, int* o, char** s)
 {
   if (getenv(v) != NULL)
   {
-    s = getenv(v);
-    *i = atoi(s);
-    if (strcmp(s, "ON") == 0 || strcmp(s, "on") == 0)
+    *s = getenv(v);
+    *i = atoi(*s);
+    if (strcmp(*s, "ON") == 0 || strcmp(*s, "on") == 0)
     {
       *o = 1;
     }
-    else if (strcmp(s, "OFF") == 0 || strcmp(s, "off") == 0)
+    else if (strcmp(*s, "OFF") == 0 || strcmp(*s, "off") == 0)
     {
       *o = 0;
     }
@@ -163,7 +163,7 @@ XY_grab_envvar(char* v, int* i, int* o, char* s)
   }
   else
   {
-    s = "";
+    *s = "";
     *i = 0;
     *o = -1;
 
@@ -193,7 +193,7 @@ XY_parse_envvars(XY_options* opts)
 
   XY_err_code = XY_ERR_NONE;
 
-  if (XY_grab_envvar("CRTXY_WIDTH", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_WIDTH", &nextint, &nexton, &nextstr))
   {
     if (nextint != 0)
     {
@@ -206,7 +206,7 @@ XY_parse_envvars(XY_options* opts)
     }
   }
 
-  if (XY_grab_envvar("CRTXY_HEIGHT", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_HEIGHT", &nextint, &nexton, &nextstr))
   {
     if (nextint != 0)
     {
@@ -219,7 +219,7 @@ XY_parse_envvars(XY_options* opts)
     }
   }
 
-  if (XY_grab_envvar("CRTXY_BPP", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_BPP", &nextint, &nexton, &nextstr))
   {
     if (nextint == 16 || nextint == 24 || nextint == 32)
     {
@@ -236,7 +236,7 @@ XY_parse_envvars(XY_options* opts)
     }
   }
 
-  if (XY_grab_envvar("CRTXY_FULLSCREEN", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_FULLSCREEN", &nextint, &nexton, &nextstr))
   {
     if (strcmp(nextstr, "ON") == 0 || strcmp(nextstr, "on") == 0)
     {
@@ -252,7 +252,7 @@ XY_parse_envvars(XY_options* opts)
     }
   }
 
-  if (XY_grab_envvar("CRTXY_ALPHA", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_ALPHA", &nextint, &nexton, &nextstr))
   {
     if (strcmp(nextstr, "ON") == 0 || strcmp(nextstr, "on") == 0)
     {
@@ -273,7 +273,7 @@ XY_parse_envvars(XY_options* opts)
     }
   }
 
-  if (XY_grab_envvar("CRTXY_GAMMA_CORRECTION", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_GAMMA_CORRECTION", &nextint, &nexton, &nextstr))
   {
     if (nexton != -1)
     {
@@ -286,7 +286,7 @@ XY_parse_envvars(XY_options* opts)
     }
   }
 
-  if (XY_grab_envvar("CRTXY_ANTIALIAS", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_ANTIALIAS", &nextint, &nexton, &nextstr))
   {
     if (nexton != -1)
     {
@@ -299,7 +299,7 @@ XY_parse_envvars(XY_options* opts)
     }
   }
 
-  if (XY_grab_envvar("CRTXY_BLUR", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_BLUR", &nextint, &nexton, &nextstr))
   {
     if (nexton != -1)
     {
@@ -312,7 +312,7 @@ XY_parse_envvars(XY_options* opts)
     }
   }
 
-  if (XY_grab_envvar("CRTXY_ADDITIVE", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_ADDITIVE", &nextint, &nexton, &nextstr))
   {
     if (nexton != -1)
     {
@@ -325,7 +325,7 @@ XY_parse_envvars(XY_options* opts)
     }
   }
 
-  if (XY_grab_envvar("CRTXY_BACKGROUNDS", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_BACKGROUNDS", &nextint, &nexton, &nextstr))
   {
     if (nexton != -1)
     {
@@ -338,7 +338,7 @@ XY_parse_envvars(XY_options* opts)
     }
   }
 
-  if (XY_grab_envvar("CRTXY_SCALING", &nextint, &nexton, nextstr))
+  if (XY_grab_envvar("CRTXY_SCALING", &nextint, &nexton, &nextstr))
   {
     if (strcmp(nextstr, "BEST") == 0 || strcmp(nextstr, "best") == 0)
     {

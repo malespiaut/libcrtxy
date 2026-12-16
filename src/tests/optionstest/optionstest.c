@@ -46,6 +46,11 @@ main(void)
   check(!load_file("crtxy-bogus=1\n", &opts), "options file: unknown option fails");
   check(XY_errcode() == XY_ERR_OPTION_UNKNOWN, "options file: unknown option sets XY_ERR_OPTION_UNKNOWN");
 
+  XY_default_options(&opts);
+  setenv("CRTXY_SCALING", "best", 1);
+  check(XY_parse_envvars(&opts) && opts.scaling == XY_OPT_SCALE_BEST, "env var: CRTXY_SCALING=best is applied");
+  unsetenv("CRTXY_SCALING");
+
   printf("%s (%d failures)\n", fails ? "FAIL" : "OK", fails);
   return fails != 0;
 }
