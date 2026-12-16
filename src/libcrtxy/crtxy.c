@@ -1346,11 +1346,103 @@ XY_set_background(XY_color color, XY_bitmap* bitmap, i32 x, i32 y, int posflags,
   return true;
 }
 
+static u8
+bilerp(u8 c00, u8 c10, u8 c01, u8 c11, u32 fx, u32 fy)
+{
+  u64 top = (u64)c00 * (XY_FIXED_ONE - fx) + (u64)c10 * fx;
+  u64 bottom = (u64)c01 * (XY_FIXED_ONE - fx) + (u64)c11 * fx;
+  return (u8)((top * (XY_FIXED_ONE - fy) + bottom * fy + (1ull << 31)) >> 32);
+}
+
 SDL_Surface*
 scale_surf_best(SDL_Surface* orig, int new_w, int new_h)
 {
-  /* FIXME: Implement it! */
-  return scale_surf_fast(orig, new_w, new_h);
+  if (orig == NULL || new_w <= 0 || new_h <= 0)
+  {
+    return NULL;
+  }
+
+  /* Area averaging is already the best choice when shrinking. */
+  if (new_w <= orig->w && new_h <= orig->h)
+  {
+    return scale_surf_fast(orig, new_w, new_h);
+  }
+
+  u32 (*gp)(SDL_Surface* surface, int x, int y) = NULL;
+  void (*pp)(SDL_Surface*, int, int, u32, i32 alph, u16* gamma_s2l, u8* gamma_l2s) = NULL;
+
+  SDL_Surface* s = SDL_CreateRGBSurface(orig->flags, new_w, new_h, orig->format->BitsPerPixel, orig->format->Rmask, orig->format->Gmask, orig->format->Bmask, orig->format->Amask);
+  if (s == NULL)
+  {
+    return NULL;
+  }
+
+  if (SDL_MUSTLOCK(s))
+  {
+    SDL_LockSurface(s);
+  }
+
+  if (SDL_MUSTLOCK(orig))
+  {
+    SDL_LockSurface(orig);
+  }
+
+  if (orig->format->BytesPerPixel == 2)
+  {
+    gp = getpixel_16;
+    pp = putpixel_16;
+  }
+  else if (orig->format->BytesPerPixel == 3)
+  {
+    gp = getpixel_24;
+    pp = putpixel_24;
+  }
+  else
+  {
+    gp = getpixel_32;
+    pp = putpixel_32;
+  }
+
+  for (int y = 0; y < new_h; y++)
+  {
+    /* Centre-aligned source position, offset by one pixel to stay unsigned; getpixel clamps edge taps. */
+    u64 sy = (((u64)(2 * y + 1) * orig->h) << XY_FIXED_SHIFT) / (2 * (u64)new_h) + XY_FIXED_HALF;
+    int y0 = (int)(sy >> XY_FIXED_SHIFT) - 1;
+    u32 fy = (u32)(sy & (XY_FIXED_ONE - 1));
+
+    for (int x = 0; x < new_w; x++)
+    {
+      u64 sx = (((u64)(2 * x + 1) * orig->w) << XY_FIXED_SHIFT) / (2 * (u64)new_w) + XY_FIXED_HALF;
+      int x0 = (int)(sx >> XY_FIXED_SHIFT) - 1;
+      u32 fx = (u32)(sx & (XY_FIXED_ONE - 1));
+
+      u8 c[4][4] = {};
+      SDL_GetRGBA(gp(orig, x0, y0), orig->format, &c[0][0], &c[0][1], &c[0][2], &c[0][3]);
+      SDL_GetRGBA(gp(orig, x0 + 1, y0), orig->format, &c[1][0], &c[1][1], &c[1][2], &c[1][3]);
+      SDL_GetRGBA(gp(orig, x0, y0 + 1), orig->format, &c[2][0], &c[2][1], &c[2][2], &c[2][3]);
+      SDL_GetRGBA(gp(orig, x0 + 1, y0 + 1), orig->format, &c[3][0], &c[3][1], &c[3][2], &c[3][3]);
+
+      u8 v[4] = {};
+      for (int i = 0; i < 4; i++)
+      {
+        v[i] = bilerp(c[0][i], c[1][i], c[2][i], c[3][i], fx, fy);
+      }
+
+      pp(s, x, y, SDL_MapRGBA(s->format, v[0], v[1], v[2], v[3]), XY_FIXED_ONE, NULL, NULL);
+    }
+  }
+
+  if (SDL_MUSTLOCK(orig))
+  {
+    SDL_UnlockSurface(orig);
+  }
+
+  if (SDL_MUSTLOCK(s))
+  {
+    SDL_UnlockSurface(s);
+  }
+
+  return s;
 }
 
 SDL_Surface*

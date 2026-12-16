@@ -91,7 +91,7 @@ The options that can be set at runtime include:
 \li Anti-aliasing
 \li Gamma correction \todo Support gamma values
 \li Backgrounds
-\li Bitmap scaling (fast or best) \todo Implement best scaling
+\li Bitmap scaling (fast or best)
 
 \section optionsSFXSection libcrtxy special effects settings
 \li Blurring \todo Implement blur effect
