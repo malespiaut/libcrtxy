@@ -2751,13 +2751,20 @@ XY_lines_intersect(XY_line line1, XY_line line2, i32* intersect_x, i32* intersec
 
   if ((Ax == Cx && Ay == Cy) || (Bx == Cx && By == Cy) || (Ax == Dx && Ay == Dy) || (Bx == Dx && By == Dy))
   {
-    /* Fail if the segments share an end-point */
-    /* FIXME: We should have a 'share an end-point' result */
+    bool shared_a = (Ax == Cx && Ay == Cy) || (Ax == Dx && Ay == Dy);
+    if (intersect_x != NULL)
+    {
+      *intersect_x = shared_a ? Ax : Bx;
+    }
+    if (intersect_y != NULL)
+    {
+      *intersect_y = shared_a ? Ay : By;
+    }
     if (result != NULL)
     {
-      *result = XY_INTERSECTION_NONE;
+      *result = XY_INTERSECTION_ENDPOINT;
     }
-    return false;
+    return true;
   }
 
   /* Step 1: Translate the system so that point A is in the origin */

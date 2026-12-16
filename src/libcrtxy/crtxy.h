@@ -426,7 +426,8 @@ extern "C"
     XY_INTERSECTION_NONE,         /**< Lines do not intersect and are not parallel */
     XY_INTERSECTION_INTERSECTING, /**< Lines intersect at a point */
     XY_INTERSECTION_PARALLEL,     /**< Lines are parallel (do not intersect) */
-    XY_INTERSECTION_COINCIDENT    /**< Lines are coincident (and, hence, intersect) */
+    XY_INTERSECTION_COINCIDENT,   /**< Lines are coincident (and, hence, intersect) */
+    XY_INTERSECTION_ENDPOINT      /**< Lines share an end-point (and, hence, intersect there) */
   } XY_intersection;
 
   /** @} */
@@ -1179,7 +1180,8 @@ extern "C"
    * Returns whether two lines intersect.
    * Optionally (if not NULL), return the (x,y) coordinates of the intersection
    * (if possible), and how the lines intersect (or don't): parallel, coincident,
-   * not intersecting, or intersecting.
+   * not intersecting, intersecting, or sharing an end-point (in which case
+   * the shared point is returned as the intersection).
    *
    * \param line1 is an \ref XY_line structure containing a line.
    * \param line2 is an \ref XY_line structure containing a line.
@@ -1189,7 +1191,7 @@ extern "C"
    * of the intersection (if any) occurred; may be NULL to ignore.
    * \param result is a pointer to an XY_intersection variable into which
    * the type of intersection (if any) occurred; may be NULL to ignore.
-   * \return true if the lines intersect or are coincident,
+   * \return true if the lines intersect, share an end-point or are coincident,
    * false if they do not intersect or are parallel.
    */
   bool XY_lines_intersect(XY_line line1, XY_line line2, int32_t* intersect_x, int32_t* intersect_y, XY_intersection* result);
