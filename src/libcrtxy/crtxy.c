@@ -11,6 +11,7 @@
 
 #include <math.h>
 #include <stddef.h>
+#include <stdlib.h>
 
 #include <SDL_image.h>
 
@@ -2849,6 +2850,24 @@ XY_rects_combine(SDL_Rect* rects, int r1, int r2)
   rects[r1].h = bottom1 - rects[r1].y + 1;
 }
 
+/* Whether (px,py) lies on segment (x1,y1)-(x2,y2), within 1/256 unit (XY_mult's precision) of the line. */
+static bool
+point_on_segment(i32 px, i32 py, i32 x1, i32 y1, i32 x2, i32 y2)
+{
+  if (px < (x1 < x2 ? x1 : x2) || px > (x1 > x2 ? x1 : x2) || py < (y1 < y2 ? y1 : y2) || py > (y1 > y2 ? y1 : y2))
+  {
+    return false;
+  }
+
+  i64 dx = (i64)x2 - x1;
+  i64 dy = (i64)y2 - y1;
+  i64 cross = dx * ((i64)py - y1) - dy * ((i64)px - x1);
+  i64 tol = XY_FIXED_ONE >> 8;
+
+  /* |dx| + |dy| stands in for the segment length (within a factor of sqrt 2) to avoid a square root */
+  return llabs(cross) <= tol * (llabs(dx) + llabs(dy));
+}
+
 /* Based on Line-Line Intersection Method With C Code Sample
    Public Domain, 2006 by Darel Rex Finley
    http://www.alienryderflex.com/intersect/ */
@@ -2868,13 +2887,25 @@ XY_lines_intersect(XY_line line1, XY_line line2, i32* intersect_x, i32* intersec
 
   if ((Ax == Bx && Ay == By) || (Cx == Dx && Cy == Dy))
   {
-    /* Fail if either line segment is zero-length */
-    /* FIXME: We should test if the point is on the line... */
+    /* A zero-length segment is a point: intersect only if it lies on the other one */
+    bool a_is_point = Ax == Bx && Ay == By;
+    i32 Px = a_is_point ? Ax : Cx;
+    i32 Py = a_is_point ? Ay : Cy;
+    bool hit = a_is_point ? point_on_segment(Px, Py, Cx, Cy, Dx, Dy) : point_on_segment(Px, Py, Ax, Ay, Bx, By);
+
+    if (hit && intersect_x != NULL)
+    {
+      *intersect_x = Px;
+    }
+    if (hit && intersect_y != NULL)
+    {
+      *intersect_y = Py;
+    }
     if (result != NULL)
     {
-      *result = XY_INTERSECTION_NONE;
+      *result = hit ? XY_INTERSECTION_INTERSECTING : XY_INTERSECTION_NONE;
     }
-    return false;
+    return hit;
   }
 
   if ((Ax == Cx && Ay == Cy) || (Bx == Cx && By == Cy) || (Ax == Dx && Ay == Dy) || (Bx == Dx && By == Dy))

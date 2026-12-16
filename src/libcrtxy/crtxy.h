@@ -1181,6 +1181,8 @@ extern "C"
    * (if possible), and how the lines intersect (or don't): parallel, coincident,
    * not intersecting, intersecting, or sharing an end-point (in which case
    * the shared point is returned as the intersection).
+   * A zero-length line is a point: it intersects (at that point) a line it
+   * lies on, or an equal point.
    *
    * \param line1 is an \ref XY_line structure containing a line.
    * \param line2 is an \ref XY_line structure containing a line.
