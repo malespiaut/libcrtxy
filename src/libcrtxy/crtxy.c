@@ -1345,7 +1345,7 @@ scale_surf_fast(SDL_Surface* orig, int new_w, int new_h)
   SDL_Surface* s = SDL_CreateRGBSurface(orig->flags, /* SDL_SWSURFACE, */ new_w, new_h, orig->format->BitsPerPixel, orig->format->Rmask, orig->format->Gmask, orig->format->Bmask, orig->format->Amask);
   if (s == NULL)
   {
-    return NULL; /* FIXME: Error */
+    return NULL; /* Caller reports XY_ERR_BITMAP_CANT_SCALE. */
   }
 
   if (SDL_MUSTLOCK(s))
