@@ -7,6 +7,7 @@
 
 #include <crtxy.h>
 #include <stdio.h>
+#include <unistd.h>
 
 static int fails = 0;
 
@@ -37,14 +38,22 @@ load_file(const char* text, XY_options* opts)
 int
 main(void)
 {
-  XY_options opts = {};
+  alarm(10); /* turn a hang (e.g. an endless read loop) into a failure */
 
+  XY_options opts = {};
   XY_default_options(&opts);
   check(load_file("crtxy-width=640\n", &opts) && opts.displayw == 640, "options file: known option is applied");
 
   XY_default_options(&opts);
   check(!load_file("crtxy-bogus=1\n", &opts), "options file: unknown option fails");
   check(XY_errcode() == XY_ERR_OPTION_UNKNOWN, "options file: unknown option sets XY_ERR_OPTION_UNKNOWN");
+
+  /* fopen() succeeds on a directory but every fgets() fails without reaching EOF. */
+  char dir[] = "/tmp/optionstest-dir-XXXXXX";
+  mkdtemp(dir);
+  XY_default_options(&opts);
+  check(!XY_load_options_from_file(dir, &opts, false), "options file: read error fails instead of looping");
+  rmdir(dir);
 
   XY_default_options(&opts);
   setenv("CRTXY_SCALING", "best", 1);

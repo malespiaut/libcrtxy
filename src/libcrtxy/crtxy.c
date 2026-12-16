@@ -673,11 +673,15 @@ XY_load_options_from_file(char* fname, XY_options* opts, bool ignore_unknowns)
   }
 
   int i = 0;
-  while (!feof(fi) && XY_err_code == XY_ERR_NONE)
+  while (XY_err_code == XY_ERR_NONE)
   {
-    fgets(line, sizeof(line), fi);
-    if (feof(fi))
+    /* Stop on a read error too: feof() stays false then, so this used to loop forever. */
+    if (fgets(line, sizeof(line), fi) == NULL || feof(fi))
     {
+      if (ferror(fi))
+      {
+        XY_err_code = XY_ERR_FILE_CANT_OPEN;
+      }
       break;
     }
     if (strlen(line) > 0)
