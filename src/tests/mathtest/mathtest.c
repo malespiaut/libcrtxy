@@ -18,10 +18,10 @@
 int
 main(void)
 {
-  int choice;
-  f32 val;
-  f32 math_answer;
-  XY_fixed xy_answer;
+  int choice = 0;
+  f32 val = NAN;
+  f32 math_answer = NAN;
+  XY_fixed xy_answer = 0;
 
   XY_trig_init();
 

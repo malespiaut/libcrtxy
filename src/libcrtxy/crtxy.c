@@ -187,8 +187,8 @@ XY_complain_envvar(char* v, char* okay)
 bool
 XY_parse_envvars(XY_options* opts)
 {
-  int nextint;
-  int nexton;
+  int nextint = 0;
+  int nexton = 0;
   char* nextstr = "";
 
   XY_err_code = XY_ERR_NONE;
@@ -361,8 +361,8 @@ XY_parse_envvars(XY_options* opts)
 int
 XY_parse_options(int* argc, char* argv[], XY_options* opts)
 {
-  int nextint;
-  char* nextstr;
+  int nextint = 0;
+  char* nextstr = NULL;
 
   XY_err_code = XY_ERR_NONE;
   int err_arg = 0;
@@ -658,10 +658,10 @@ XY_load_options(XY_options* opts)
 bool
 XY_load_options_from_file(char* fname, XY_options* opts, bool ignore_unknowns)
 {
-  char line[256];
-  int nextint;
-  int nexton;
-  char* nextstr;
+  char line[256] = {};
+  int nextint = 0;
+  int nexton = 0;
+  char* nextstr = NULL;
 
   XY_err_code = XY_ERR_NONE;
 
@@ -903,7 +903,7 @@ XY_init(XY_options* opts, XY_fixed canvasw, XY_fixed canvash)
 
   XY_dirty_rect_count = 0;
   XY_dirty_rect_max = XY_DIRTY_RECT_STEP;
-  XY_dirty_rects = (SDL_Rect*)malloc(sizeof(SDL_Rect) * XY_dirty_rect_max);
+  XY_dirty_rects = (SDL_Rect*)calloc(XY_dirty_rect_max, sizeof(SDL_Rect));
   if (XY_dirty_rects == NULL)
   {
     SDL_Quit();
@@ -911,7 +911,7 @@ XY_init(XY_options* opts, XY_fixed canvasw, XY_fixed canvash)
     return false;
   }
 
-  XY_dirty_rects_erasure = (SDL_Rect*)malloc(sizeof(SDL_Rect) * XY_dirty_rect_max);
+  XY_dirty_rects_erasure = (SDL_Rect*)calloc(XY_dirty_rect_max, sizeof(SDL_Rect));
   if (XY_dirty_rects_erasure == NULL)
   {
     free(XY_dirty_rects);
@@ -920,7 +920,7 @@ XY_init(XY_options* opts, XY_fixed canvasw, XY_fixed canvash)
     return false;
   }
 
-  XY_dirty_rects_all = (SDL_Rect*)malloc(sizeof(SDL_Rect) * XY_dirty_rect_max * 2);
+  XY_dirty_rects_all = (SDL_Rect*)calloc(XY_dirty_rect_max * 2, sizeof(SDL_Rect));
   if (XY_dirty_rects_all == NULL)
   {
     free(XY_dirty_rects);
@@ -1111,7 +1111,7 @@ XY_load_bitmap(char* filename)
 {
   XY_err_code = XY_ERR_NONE;
 
-  XY_bitmap* xyb = (XY_bitmap*)malloc(sizeof(XY_bitmap));
+  XY_bitmap* xyb = (XY_bitmap*)calloc(1, sizeof(XY_bitmap));
   if (xyb == NULL)
   {
     XY_err_code = XY_ERR_MEM_CANT_ALLOC;
@@ -1151,7 +1151,7 @@ XY_load_bitmap_from_buffer(unsigned char* buffer, int len)
     return NULL;
   }
 
-  XY_bitmap* xyb = (XY_bitmap*)malloc(sizeof(XY_bitmap));
+  XY_bitmap* xyb = (XY_bitmap*)calloc(1, sizeof(XY_bitmap));
   if (xyb == NULL)
   {
     XY_err_code = XY_ERR_MEM_CANT_ALLOC;
@@ -1199,8 +1199,8 @@ XY_free_bitmap(XY_bitmap* bitmap)
 bool
 XY_set_background(XY_color color, XY_bitmap* bitmap, XY_fixed x, XY_fixed y, int posflags, int scaling)
 {
-  int posx;
-  int posy;
+  int posx = 0;
+  int posy = 0;
 
   XY_err_code = XY_ERR_NONE;
 
@@ -1222,7 +1222,7 @@ XY_set_background(XY_color color, XY_bitmap* bitmap, XY_fixed x, XY_fixed y, int
     int h = bitmap->surf->h;
 
     XY_background_bitmap_enabled = true;
-    XY_background_bitmap = malloc(sizeof(XY_bitmap));
+    XY_background_bitmap = (XY_bitmap*)calloc(1, sizeof(XY_bitmap));
     if (XY_background_bitmap == NULL)
     {
       XY_err_code = XY_ERR_MEM_CANT_ALLOC;
@@ -1323,12 +1323,12 @@ scale_surf_best(SDL_Surface* orig, int new_w, int new_h)
 SDL_Surface*
 scale_surf_fast(SDL_Surface* orig, int new_w, int new_h)
 {
-  u8 r;
-  u8 g;
-  u8 b;
-  u8 a;
-  void (*pp)(SDL_Surface*, int, int, u32, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s);
-  u32 (*gp)(SDL_Surface* surface, int x, int y);
+  u8 r = 0;
+  u8 g = 0;
+  u8 b = 0;
+  u8 a = 0;
+  void (*pp)(SDL_Surface*, int, int, u32, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s) = NULL;
+  u32 (*gp)(SDL_Surface* surface, int x, int y) = NULL;
 
   /* FIXME: Test whether orig is actually set: */
 
@@ -1460,7 +1460,7 @@ XY_enable_background(bool enable)
 void
 XY_start_frame(int fps)
 {
-  SDL_Rect src;
+  SDL_Rect src = {};
 
   if (XY_background_change)
   {
@@ -1554,7 +1554,7 @@ XY_end_frame(bool throttle)
 XY_lines*
 XY_new_lines(void)
 {
-  XY_lines* l = (XY_lines*)malloc(sizeof(XY_lines));
+  XY_lines* l = (XY_lines*)calloc(1, sizeof(XY_lines));
   if (l == NULL)
   {
     XY_err_code = XY_ERR_MEM_CANT_ALLOC;
@@ -1563,7 +1563,7 @@ XY_new_lines(void)
 
   l->count = 0;
   l->max = 128;
-  l->lines = (XY_line*)malloc(sizeof(XY_line) * l->max);
+  l->lines = (XY_line*)calloc(l->max, sizeof(XY_line));
 
   if (l->lines == NULL)
   {
@@ -1584,7 +1584,7 @@ XY_duplicate_lines(XY_lines* src)
     return NULL;
   }
 
-  XY_lines* l = (XY_lines*)malloc(sizeof(XY_lines));
+  XY_lines* l = (XY_lines*)calloc(1, sizeof(XY_lines));
   if (l == NULL)
   {
     XY_err_code = XY_ERR_MEM_CANT_ALLOC;
@@ -1593,7 +1593,7 @@ XY_duplicate_lines(XY_lines* src)
 
   l->count = src->count;
   l->max = ((src->count + 127) / 128) * 128;
-  l->lines = (XY_line*)malloc(sizeof(XY_line) * l->max);
+  l->lines = (XY_line*)calloc(l->max, sizeof(XY_line));
 
   if (l->lines == NULL)
   {
@@ -1639,6 +1639,7 @@ XY_add_line(XY_lines* lines, XY_fixed x1, XY_fixed y1, XY_fixed x2, XY_fixed y2,
       return false;
     }
 
+    memset(grown + lines->max, 0, sizeof(XY_line) * 128); /* realloc leaves the new part uninitialised */
     lines->lines = grown;
     lines->max += 128;
   }
@@ -1750,10 +1751,10 @@ XY_draw_one_line(XY_line line)
 void
 XY_draw_line(XY_fixed x1, XY_fixed y1, XY_fixed x2, XY_fixed y2, XY_color color, XY_fixed thickness)
 {
-  int sx1;
-  int sy1;
-  int sx2;
-  int sy2;
+  int sx1 = 0;
+  int sy1 = 0;
+  int sx2 = 0;
+  int sy2 = 0;
 
   if ((color & 0xff) == 0 || thickness < XY_FIXED_ONE)
   {
@@ -2176,12 +2177,12 @@ void
 putpixel_fakea_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 2;
-  u8 r1;
-  u8 g1;
-  u8 b1;
-  u8 r;
-  u8 g;
-  u8 b;
+  u8 r1 = 0;
+  u8 g1 = 0;
+  u8 b1 = 0;
+  u8 r = 0;
+  u8 g = 0;
+  u8 b = 0;
 
   if (x < 0 || y < 0 || x >= surface->w || y >= surface->h)
   {
@@ -2208,12 +2209,12 @@ void
 putpixel_fakea_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 3;
-  u8 r1;
-  u8 g1;
-  u8 b1;
-  u8 r;
-  u8 g;
-  u8 b;
+  u8 r1 = 0;
+  u8 g1 = 0;
+  u8 b1 = 0;
+  u8 r = 0;
+  u8 g = 0;
+  u8 b = 0;
 
   if (x < 0 || y < 0 || x >= surface->w || y >= surface->h)
   {
@@ -2251,12 +2252,12 @@ void
 putpixel_fakea_32(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 4;
-  u8 r1;
-  u8 g1;
-  u8 b1;
-  u8 r;
-  u8 g;
-  u8 b;
+  u8 r1 = 0;
+  u8 g1 = 0;
+  u8 b1 = 0;
+  u8 r = 0;
+  u8 g = 0;
+  u8 b = 0;
 
   if (x < 0 || y < 0 || x >= surface->w || y >= surface->h)
   {
@@ -2283,15 +2284,15 @@ void
 putpixel_reala_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 2;
-  u8 r1;
-  u8 g1;
-  u8 b1;
-  u8 r2;
-  u8 g2;
-  u8 b2;
-  u8 r;
-  u8 g;
-  u8 b;
+  u8 r1 = 0;
+  u8 g1 = 0;
+  u8 b1 = 0;
+  u8 r2 = 0;
+  u8 g2 = 0;
+  u8 b2 = 0;
+  u8 r = 0;
+  u8 g = 0;
+  u8 b = 0;
 
   if (x < 0 || y < 0 || x >= surface->w || y >= surface->h)
   {
@@ -2321,15 +2322,15 @@ void
 putpixel_reala_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 3;
-  u8 r1;
-  u8 g1;
-  u8 b1;
-  u8 r2;
-  u8 g2;
-  u8 b2;
-  u8 r;
-  u8 g;
-  u8 b;
+  u8 r1 = 0;
+  u8 g1 = 0;
+  u8 b1 = 0;
+  u8 r2 = 0;
+  u8 g2 = 0;
+  u8 b2 = 0;
+  u8 r = 0;
+  u8 g = 0;
+  u8 b = 0;
 
   if (x < 0 || y < 0 || x >= surface->w || y >= surface->h)
   {
@@ -2342,7 +2343,7 @@ putpixel_reala_24(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, 
   }
   else if (alph < XY_FIXED_ONE)
   {
-    u32 oldpixel;
+    u32 oldpixel = 0;
     if (SDL_BYTEORDER == SDL_BIG_ENDIAN)
     {
       oldpixel = (p[0] << 16) | (p[1] << 8) | p[2];
@@ -2378,15 +2379,15 @@ void
 putpixel_reala_32(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, u16* gamma_s2l, u8* gamma_l2s)
 {
   u8* p = (u8*)surface->pixels + y * surface->pitch + x * 4;
-  u8 r1;
-  u8 g1;
-  u8 b1;
-  u8 r2;
-  u8 g2;
-  u8 b2;
-  u8 r;
-  u8 g;
-  u8 b;
+  u8 r1 = 0;
+  u8 g1 = 0;
+  u8 b1 = 0;
+  u8 r2 = 0;
+  u8 g2 = 0;
+  u8 b2 = 0;
+  u8 r = 0;
+  u8 g = 0;
+  u8 b = 0;
 
   if (x < 0 || y < 0 || x >= surface->w || y >= surface->h)
   {
@@ -2513,11 +2514,13 @@ XY_add_dirty_rect(int x1, int y1, int x2, int y2)
     /* Keep each old buffer until its realloc succeeds; only raise the max once all three grew. */
     int new_max = XY_dirty_rect_max + XY_DIRTY_RECT_STEP;
 
+    /* realloc leaves the new part uninitialised, so each tail is zeroed. */
     SDL_Rect* grown = (SDL_Rect*)realloc(XY_dirty_rects, sizeof(SDL_Rect) * new_max);
     if (grown == NULL)
     {
       return;
     }
+    memset(grown + XY_dirty_rect_max, 0, sizeof(SDL_Rect) * XY_DIRTY_RECT_STEP);
     XY_dirty_rects = grown;
 
     grown = (SDL_Rect*)realloc(XY_dirty_rects_erasure, sizeof(SDL_Rect) * new_max);
@@ -2525,6 +2528,7 @@ XY_add_dirty_rect(int x1, int y1, int x2, int y2)
     {
       return;
     }
+    memset(grown + XY_dirty_rect_max, 0, sizeof(SDL_Rect) * XY_DIRTY_RECT_STEP);
     XY_dirty_rects_erasure = grown;
 
     grown = (SDL_Rect*)realloc(XY_dirty_rects_all, sizeof(SDL_Rect) * new_max * 2);
@@ -2532,6 +2536,7 @@ XY_add_dirty_rect(int x1, int y1, int x2, int y2)
     {
       return;
     }
+    memset(grown + XY_dirty_rect_max * 2, 0, sizeof(SDL_Rect) * XY_DIRTY_RECT_STEP * 2);
     XY_dirty_rects_all = grown;
 
     XY_dirty_rect_max = new_max;
@@ -2612,7 +2617,7 @@ XY_add_dirty_rect(int x1, int y1, int x2, int y2)
 void
 XY_merge_dirty_rects(SDL_Rect* rects, int* cnt)
 {
-  bool done;
+  bool done = false;
 
   /* FIXME: Make rect. merging work! */
 
@@ -2812,7 +2817,7 @@ XY_sqrt(XY_fixed i)
 
   XY_fixed root = i;
   XY_fixed next = i >> 2;
-  XY_fixed oldroot;
+  XY_fixed oldroot = 0;
 
   do
   {

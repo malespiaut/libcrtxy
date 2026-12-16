@@ -2,12 +2,15 @@
 # Style rules clang-format can't express, plus bug checks.
 # Run from the repo root:
 #   clang-tidy <file.c> -- -std=c23 $(pkg-config --cflags sdl12_compat SDL_image) -I src/libcrtxy
-# No check enforces "declare a variable where it is first assigned"; that one is by review.
+# Every variable must be initialised (init-variables). Not checked here, so by review:
+# struct and array variables use "= {}", heap structs come from calloc (and realloc'd
+# tails are zeroed), and a variable is declared where it is first assigned.
 Checks: >
   -*,
   readability-isolate-declaration,
   readability-braces-around-statements,
   readability-redundant-parentheses,
+  cppcoreguidelines-init-variables,
   bugprone-*,
   -bugprone-easily-swappable-parameters,
   -bugprone-narrowing-conversions,

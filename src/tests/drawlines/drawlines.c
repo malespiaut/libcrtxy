@@ -14,8 +14,8 @@
 int
 main(int argc, char* argv[])
 {
-  XY_options opts;
-  SDL_Event event;
+  XY_options opts = {};
+  SDL_Event event = {};
 
   XY_default_options(&opts);
 

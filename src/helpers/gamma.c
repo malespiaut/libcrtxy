@@ -30,7 +30,7 @@
 int
 main(int argc, char* argv[])
 {
-  f32 target_gamma;
+  f32 target_gamma = NAN;
 
   if (argc == 2)
   {

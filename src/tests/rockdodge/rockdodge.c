@@ -36,11 +36,11 @@ void bounce(XY_fixed* a1, XY_fixed m1, XY_fixed* a2, XY_fixed m2);
 int
 main(int argc, char* argv[])
 {
-  XY_options opts;
-  XY_color colors[NUM_COLORS];
-  XY_color flame_colors[3];
-  SDL_Event event;
-  rock_t rocks[NUM_ROCKS];
+  XY_options opts = {};
+  XY_color colors[NUM_COLORS] = {};
+  XY_color flame_colors[3] = {};
+  SDL_Event event = {};
+  rock_t rocks[NUM_ROCKS] = {};
 
   XY_default_options(&opts);
 

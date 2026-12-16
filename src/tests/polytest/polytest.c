@@ -28,8 +28,8 @@ bool handle_intersect(XY_lines* lines, XY_fixed x1, XY_fixed y1, XY_fixed* x2, X
 int
 main(int argc, char* argv[])
 {
-  XY_options opts;
-  SDL_Event event;
+  XY_options opts = {};
+  SDL_Event event = {};
 
   XY_default_options(&opts);
 
@@ -182,9 +182,9 @@ main(int argc, char* argv[])
 bool
 handle_intersect(XY_lines* lines, XY_fixed x1, XY_fixed y1, XY_fixed* x2, XY_fixed* y2)
 {
-  XY_fixed newx;
-  XY_fixed newy;
-  XY_intersection result;
+  XY_fixed newx = 0;
+  XY_fixed newy = 0;
+  XY_intersection result = XY_INTERSECTION_NONE;
 
   XY_line l = {.x1 = x1, .y1 = y1, .x2 = *x2, .y2 = *y2};
 

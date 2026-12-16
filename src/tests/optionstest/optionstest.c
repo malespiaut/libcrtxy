@@ -37,7 +37,7 @@ load_file(const char* text, XY_options* opts)
 int
 main(void)
 {
-  XY_options opts;
+  XY_options opts = {};
 
   XY_default_options(&opts);
   check(load_file("crtxy-width=640\n", &opts) && opts.displayw == 640, "options file: known option is applied");
