@@ -932,12 +932,14 @@ extern "C"
    * Rotate all lines within a collection (centered around the origin (0,0)).
    *
    * \param lines is an \ref XY_lines pointer containing a collection of lines to
-   * scale.
+   * rotate.
    * \param angle is angle (in degrees) to rotate each line in the collection.
+   * Positive angles rotate counter-clockwise as seen on screen (like the
+   * x + cos, y - sin convention), so (1,0) rotated by 90 becomes (0,-1).
+   * Combine with \ref XY_translate_lines to rotate around another point.
    * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
-   * \todo Implement line rotation
    */
   bool XY_rotate_lines(XY_lines* lines, int angle);
 

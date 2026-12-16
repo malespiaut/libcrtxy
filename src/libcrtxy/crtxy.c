@@ -1706,9 +1706,28 @@ XY_scale_lines(XY_lines* lines, i32 xscale, i32 yscale)
 bool
 XY_rotate_lines(XY_lines* lines, int angle)
 {
-  (void)lines;
-  (void)angle;
-  /* FIXME: Do it */
+  if (lines == NULL || lines->lines == NULL)
+  {
+    XY_err_code = XY_ERR_LINES_INVALID;
+    return false;
+  }
+
+  i32 c = XY_cos(angle);
+  i32 s = XY_sin(angle);
+
+  /* Screen Y points down, so +y*sin / -x*sin makes positive angles counter-clockwise on screen. */
+  for (int i = 0; i < lines->count; i++)
+  {
+    XY_line* l = &lines->lines[i];
+    i32 x1 = XY_mult(l->x1, c) + XY_mult(l->y1, s);
+    i32 y1 = XY_mult(l->y1, c) - XY_mult(l->x1, s);
+    i32 x2 = XY_mult(l->x2, c) + XY_mult(l->y2, s);
+    i32 y2 = XY_mult(l->y2, c) - XY_mult(l->x2, s);
+    l->x1 = x1;
+    l->y1 = y1;
+    l->x2 = x2;
+    l->y2 = y2;
+  }
 
   return true;
 }
