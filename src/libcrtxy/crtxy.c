@@ -80,6 +80,7 @@ SDL_Surface* scale_surf_fast(SDL_Surface* orig, int new_w, int new_h);
 
 void XY_draw_line_xiaolinwu(i32 fsx1, i32 fsy1, i32 fsx2, i32 fsy2, XY_color color, u16* gamma_s2l, u8* gamma_l2s);
 void XY_draw_line_bresenham(i32 fsx1, i32 fsy1, i32 fsx2, i32 fsy2, XY_color);
+bool XY_clip(i32* x1, i32* y1, i32* x2, i32* y2, i32 xmin, i32 ymin, i32 xmax, i32 ymax);
 
 int XY_grab_envvar(char* v, int* i, int* o, char** s);
 void XY_complain_envvar(char* v, char* okay);
@@ -2084,76 +2085,123 @@ XY_draw_line_xiaolinwu(i32 fsx1, i32 fsy1, i32 fsx2, i32 fsy2, XY_color color, u
   }
 }
 
+static int
+XY_outcode(i32 x, i32 y, i32 xmin, i32 ymin, i32 xmax, i32 ymax)
+{
+  return (x < xmin) | (x > xmax) << 1 | (y < ymin) << 2 | (y > ymax) << 3;
+}
+
+/* Cohen-Sutherland: clips the segment to the inclusive rectangle, false if it lies entirely outside. */
+bool
+XY_clip(i32* x1, i32* y1, i32* x2, i32* y2, i32 xmin, i32 ymin, i32 xmax, i32 ymax)
+{
+  for (;;)
+  {
+    int c1 = XY_outcode(*x1, *y1, xmin, ymin, xmax, ymax);
+    int c2 = XY_outcode(*x2, *y2, xmin, ymin, xmax, ymax);
+    if ((c1 | c2) == 0)
+    {
+      return true;
+    }
+    if ((c1 & c2) != 0)
+    {
+      return false;
+    }
+
+    /* f64 so the products can't overflow. */
+    f64 dx = (f64)*x2 - *x1;
+    f64 dy = (f64)*y2 - *y1;
+    int c = c1 != 0 ? c1 : c2;
+    i32* px = c1 != 0 ? x1 : x2;
+    i32* py = c1 != 0 ? y1 : y2;
+    if (c & 1)
+    {
+      *py = (i32)(*y1 + dy * (xmin - (f64)*x1) / dx);
+      *px = xmin;
+    }
+    else if (c & 2)
+    {
+      *py = (i32)(*y1 + dy * (xmax - (f64)*x1) / dx);
+      *px = xmax;
+    }
+    else if (c & 4)
+    {
+      *px = (i32)(*x1 + dx * (ymin - (f64)*y1) / dy);
+      *py = ymin;
+    }
+    else
+    {
+      *px = (i32)(*x1 + dx * (ymax - (f64)*y1) / dy);
+      *py = ymax;
+    }
+  }
+}
+
 void
 XY_draw_line_bresenham(i32 fsx1, i32 fsy1, i32 fsx2, i32 fsy2, XY_color color)
 {
   u32 sdlcolor = XY_color_to_sdl_color(color);
   i32 alph = ((color & 0xff) << XY_FIXED_SHIFT) / 255;
+  i32 dx = fsx2 - fsx1;
+  i32 m = dx != 0 ? XY_div(fsy2 - fsy1, dx) : 0;
+  i32 b = fsy1 - XY_mult(m, fsx1);
+  int ymax = XY_screen->h - 1;
+
+  /* Clip the line the loop really walks (XY_mult() truncates m), with a one pixel margin so no on-screen column is lost. */
+  i32 cx1 = fsx1;
+  i32 cy1 = fsy1;
+  i32 cx2 = fsx2;
+  i32 cy2 = dx != 0 ? XY_mult(m, fsx2) + b : fsy2;
+  if (!XY_clip(&cx1, &cy1, &cx2, &cy2, -XY_FIXED_ONE, -XY_FIXED_ONE, (XY_screen->w + 1) * XY_FIXED_ONE, (ymax + 2) * XY_FIXED_ONE))
+  {
+    return;
+  }
 
   if (SDL_MUSTLOCK(XY_screen))
   {
     SDL_LockSurface(XY_screen);
   }
 
-  /* FIXME: clip!  if (XY_clip(&sx1, &sy1, &sx2, &sy2)) */
+  if (dx != 0)
   {
-    i32 dx = fsx2 - fsx1;
-    i32 dy = fsy2 - fsy1;
+    i32 lo = (((cx1 < cx2 ? cx1 : cx2) >> XY_FIXED_SHIFT) - 1) * XY_FIXED_ONE;
+    i32 hi = (((cx1 < cx2 ? cx2 : cx1) >> XY_FIXED_SHIFT) + 2) * XY_FIXED_ONE;
 
-    if (dx != 0)
+    if (dx > 0)
     {
-      i32 m = XY_div(dy, dx);
-
-      i32 b = fsy1 - XY_mult(m, fsx1);
-
-      if (fsx2 >= fsx1)
-      {
-        dx = XY_FIXED_ONE;
-      }
-      else
-      {
-        dx = -XY_FIXED_ONE;
-      }
-
-      while (fsx1 != fsx2)
-      {
-        fsy1 = XY_mult(m, fsx1) + b;
-        fsy2 = XY_mult(m, fsx1 + dx) + b;
-
-        if (fsy2 > fsy1)
-        {
-          for (int y = fsy1 >> XY_FIXED_SHIFT; y <= fsy2 >> XY_FIXED_SHIFT; y++)
-          {
-            putpixel(XY_screen, fsx1 >> XY_FIXED_SHIFT, y, sdlcolor, alph, NULL, NULL);
-          }
-        }
-        else
-        {
-          for (int y = fsy2 >> XY_FIXED_SHIFT; y <= fsy1 >> XY_FIXED_SHIFT; y++)
-          {
-            putpixel(XY_screen, fsx1 >> XY_FIXED_SHIFT, y, sdlcolor, alph, NULL, NULL);
-          }
-        }
-
-        fsx1 = fsx1 + dx;
-      }
+      dx = XY_FIXED_ONE;
+      fsx1 = fsx1 > lo ? fsx1 : lo;
+      fsx2 = fsx2 < hi ? fsx2 : hi;
     }
     else
     {
-      if (fsy2 > fsy1)
+      dx = -XY_FIXED_ONE;
+      fsx1 = fsx1 < hi ? fsx1 : hi;
+      fsx2 = fsx2 > lo ? fsx2 : lo;
+    }
+
+    while (fsx1 != fsx2)
+    {
+      fsy1 = XY_mult(m, fsx1) + b;
+      fsy2 = XY_mult(m, fsx1 + dx) + b;
+
+      int ylo = (fsy1 < fsy2 ? fsy1 : fsy2) >> XY_FIXED_SHIFT;
+      int yhi = (fsy1 < fsy2 ? fsy2 : fsy1) >> XY_FIXED_SHIFT;
+      for (int y = ylo > 0 ? ylo : 0; y <= yhi && y <= ymax; y++)
       {
-        for (int y = fsy1 >> XY_FIXED_SHIFT; y <= fsy2 >> XY_FIXED_SHIFT; y++)
-        {
-          putpixel(XY_screen, fsx1 >> XY_FIXED_SHIFT, y, sdlcolor, alph, NULL, NULL);
-        }
+        putpixel(XY_screen, fsx1 >> XY_FIXED_SHIFT, y, sdlcolor, alph, NULL, NULL);
       }
-      else
-      {
-        for (int y = fsy2 >> XY_FIXED_SHIFT; y <= fsy1 >> XY_FIXED_SHIFT; y++)
-        {
-          putpixel(XY_screen, fsx1 >> XY_FIXED_SHIFT, y, sdlcolor, alph, NULL, NULL);
-        }
-      }
+
+      fsx1 = fsx1 + dx;
+    }
+  }
+  else
+  {
+    int ylo = (fsy1 < fsy2 ? fsy1 : fsy2) >> XY_FIXED_SHIFT;
+    int yhi = (fsy1 < fsy2 ? fsy2 : fsy1) >> XY_FIXED_SHIFT;
+    for (int y = ylo > 0 ? ylo : 0; y <= yhi && y <= ymax; y++)
+    {
+      putpixel(XY_screen, fsx1 >> XY_FIXED_SHIFT, y, sdlcolor, alph, NULL, NULL);
     }
   }
 
