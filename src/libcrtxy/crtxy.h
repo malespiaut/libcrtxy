@@ -83,8 +83,7 @@ The options that can be set at runtime include:
 
 \li Screen width & height
 \li Screen depth (16bpp, 24bpp or 32bpp)
-\li Window or fullscreen (requested or required)
-\todo Utilize SDL_ListModes()
+\li Window or fullscreen (requested or required); fullscreen uses the closest mode SDL_ListModes() offers
 \todo Native screen resolution when in fullscreen
 
 \section optionsRenderingSection libcrtxy rendering quality settings

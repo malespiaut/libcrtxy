@@ -66,6 +66,8 @@ void putpixel_reala_16(SDL_Surface* surface, int x, int y, u32 pixel, i32 alph, 
 void putpixel_reala_24(SDL_Surface* surface, int x, int y, u32 pixel, i32 alph, u16* gamma_s2l, u8* gamma_l2s);
 void putpixel_reala_32(SDL_Surface* surface, int x, int y, u32 pixel, i32 alph, u16* gamma_s2l, u8* gamma_l2s);
 
+void XY_closest_mode(SDL_Rect** modes, int* w, int* h);
+
 u32 getpixel_16(SDL_Surface* surface, int x, int y);
 u32 getpixel_24(SDL_Surface* surface, int x, int y);
 u32 getpixel_32(SDL_Surface* surface, int x, int y);
@@ -866,6 +868,32 @@ XY_load_options_from_file(char* fname, XY_options* opts, bool ignore_unknowns)
   return XY_err_code == XY_ERR_NONE;
 }
 
+/* Leaves w and h alone when SDL reports no modes (NULL) or any size works (-1). */
+void
+XY_closest_mode(SDL_Rect** modes, int* w, int* h)
+{
+  if (modes == NULL || modes == (SDL_Rect**)-1)
+  {
+    return;
+  }
+
+  int best_w = *w;
+  int best_h = *h;
+  int best_dist = -1;
+  for (int i = 0; modes[i] != NULL; i++)
+  {
+    int dist = abs(modes[i]->w - *w) + abs(modes[i]->h - *h);
+    if (best_dist < 0 || dist < best_dist)
+    {
+      best_dist = dist;
+      best_w = modes[i]->w;
+      best_h = modes[i]->h;
+    }
+  }
+  *w = best_w;
+  *h = best_h;
+}
+
 bool
 XY_init(XY_options* opts, i32 canvasw, i32 canvash)
 {
@@ -934,15 +962,16 @@ XY_init(XY_options* opts, i32 canvasw, i32 canvash)
     return false;
   }
 
-  /* FIXME: Add possibility of using SDL_ListModes to determine a suitable mode */
-
   if (opts->fullscreen == XY_OPT_WINDOWED)
   {
     XY_screen = SDL_SetVideoMode(opts->displayw, opts->displayh, opts->displaybpp, SDL_SWSURFACE);
   }
   else
   {
-    XY_screen = SDL_SetVideoMode(opts->displayw, opts->displayh, opts->displaybpp, SDL_SWSURFACE | SDL_FULLSCREEN);
+    int fullw = opts->displayw;
+    int fullh = opts->displayh;
+    XY_closest_mode(SDL_ListModes(NULL, SDL_SWSURFACE | SDL_FULLSCREEN), &fullw, &fullh);
+    XY_screen = SDL_SetVideoMode(fullw, fullh, opts->displaybpp, SDL_SWSURFACE | SDL_FULLSCREEN);
 
     if (XY_screen == NULL)
     {
