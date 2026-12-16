@@ -2300,7 +2300,7 @@ putpixel_reala_16(SDL_Surface* surface, int x, int y, u32 pixel, XY_fixed alph, 
   {
     return;
   }
-  else if (XY_FIXED_ONE)
+  else if (alph < XY_FIXED_ONE)
   {
     u32 oldpixel = *(u16*)p;
 
