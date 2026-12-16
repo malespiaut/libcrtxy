@@ -828,7 +828,6 @@ extern "C"
    * (This will be approximately '1000/fps', if throttle is true and the
    * system was able to do everything in between quickly enough.)
    *
-   * \todo Get dirty rectangle merging to work.
    * \todo Subdivide dirty rectangles (to waste less around diagonal lines)
    */
   int XY_end_frame(bool throttle);

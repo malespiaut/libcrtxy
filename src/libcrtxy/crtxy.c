@@ -2626,10 +2626,6 @@ XY_merge_dirty_rects(SDL_Rect* rects, int* cnt)
 {
   bool done = false;
 
-  /* FIXME: Make rect. merging work! */
-
-  // return;
-
   do
   {
     done = true;
@@ -2647,6 +2643,9 @@ XY_merge_dirty_rects(SDL_Rect* rects, int* cnt)
             memcpy(&rects[j], &rects[(*cnt) - 1], sizeof(SDL_Rect));
           }
           *cnt = (*cnt) - 1;
+          /* Re-examine slot j (now holds the moved rect); grown i may hit earlier rects, so loop again. */
+          j--;
+          done = false;
         }
       }
     }
@@ -2666,7 +2665,7 @@ XY_rects_intersect(SDL_Rect* rects, int r1, int r2)
   int top2 = rects[r2].y;
   int bottom2 = rects[r2].y + rects[r2].h - 1;
 
-  return !(left1 >= right2 || right1 <= left2 || top1 >= bottom2 || bottom1 <= top2);
+  return !(left1 > right2 || right1 < left2 || top1 > bottom2 || bottom1 < top2);
 }
 
 void
