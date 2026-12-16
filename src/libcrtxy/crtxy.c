@@ -658,7 +658,6 @@ bool
 XY_load_options_from_file(char* fname, XY_options* opts, bool ignore_unknowns)
 {
   char line[256];
-  int err;
   int nextint;
   int nexton;
   char* nextstr;
@@ -673,7 +672,7 @@ XY_load_options_from_file(char* fname, XY_options* opts, bool ignore_unknowns)
   }
 
   int i = 0;
-  while (!feof(fi) && err == XY_ERR_NONE)
+  while (!feof(fi) && XY_err_code == XY_ERR_NONE)
   {
     fgets(line, sizeof(line), fi);
     if (feof(fi))
@@ -706,6 +705,7 @@ XY_load_options_from_file(char* fname, XY_options* opts, bool ignore_unknowns)
     else
     {
       nextint = 0;
+      nexton = -1;
       nextstr = "";
     }
 
@@ -852,7 +852,7 @@ XY_load_options_from_file(char* fname, XY_options* opts, bool ignore_unknowns)
       if (ignore_unknowns == false)
       {
         fprintf(stderr, "Error: Unknown libcrtxy option, %s line %d: %s\n", fname, i, line);
-        err = XY_ERR_OPTION_UNKNOWN;
+        XY_err_code = XY_ERR_OPTION_UNKNOWN;
       }
     }
   }

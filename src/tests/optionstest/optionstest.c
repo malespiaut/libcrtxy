@@ -1,0 +1,51 @@
+/*
+  optionstest.c
+
+  Non-interactive checks of libcrtxy option parsing (files, env vars).
+  Exits non-zero on failure.
+*/
+
+#include <crtxy.h>
+#include <stdio.h>
+
+static int fails = 0;
+
+static void
+check(bool ok, const char* what)
+{
+  if (!ok)
+  {
+    printf("FAIL: %s\n", what);
+    fails++;
+  }
+}
+
+static bool
+load_file(const char* text, XY_options* opts)
+{
+  char fname[] = "/tmp/optionstest-XXXXXX";
+  int fd = mkstemp(fname);
+  FILE* f = fdopen(fd, "w");
+  fputs(text, f);
+  fclose(f);
+
+  bool ok = XY_load_options_from_file(fname, opts, false);
+  remove(fname);
+  return ok;
+}
+
+int
+main(void)
+{
+  XY_options opts;
+
+  XY_default_options(&opts);
+  check(load_file("crtxy-width=640\n", &opts) && opts.displayw == 640, "options file: known option is applied");
+
+  XY_default_options(&opts);
+  check(!load_file("crtxy-bogus=1\n", &opts), "options file: unknown option fails");
+  check(XY_errcode() == XY_ERR_OPTION_UNKNOWN, "options file: unknown option sets XY_ERR_OPTION_UNKNOWN");
+
+  printf("%s (%d failures)\n", fails ? "FAIL" : "OK", fails);
+  return fails != 0;
+}
