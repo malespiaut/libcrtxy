@@ -21,7 +21,7 @@ main(void)
   int choice = 0;
   f32 val = NAN;
   f32 math_answer = NAN;
-  int xy_answer = 0;
+  i32 xy_answer = 0;
 
   XY_trig_init();
 
@@ -41,7 +41,7 @@ main(void)
       printf("Value? ");
       scanf("%f", &val);
 
-      int fixed_val = val; // Convert to int
+      i32 fixed_val = val; // Convert to int
 
       fixed_val = fixed_val << XY_FIXED_SHIFT;
       printf("In fixed: %d\n\n", fixed_val);

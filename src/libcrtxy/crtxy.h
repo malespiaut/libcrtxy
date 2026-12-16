@@ -329,8 +329,6 @@ application.
 #ifndef CRTXY_H
 #define CRTXY_H
 
-#include <assert.h> /* static_assert before C23 */
-#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -372,8 +370,7 @@ extern "C"
    *  @{
    */
 
-  /* Fixed-point values are plain ints in 16.16 format, so int must be at least 32 bits. */
-  static_assert(INT_MAX >= 0x7FFFFFFF, "libcrtxy needs an int of at least 32 bits");
+  /* Fixed-point values are int32_t in 16.16 format. */
 
   /* Fixed-point math settings  */
 
@@ -381,7 +378,7 @@ extern "C"
 #define XY_FIXED_SHIFT_HALF 8                     /**< For half-shift during mult & divide macros. */
 #define XY_FIXED_ONE (1 << XY_FIXED_SHIFT)        /**< Quick way to get '1' in fixed point. */
 #define XY_FIXED_HALF (1 << (XY_FIXED_SHIFT - 1)) /**< Quick way to get '0.5' in fixed point. */
-#define XY_FIXED_NAN INT_MAX                      /**< Not-a-number (NAN), occurs when you divide by zero */
+#define XY_FIXED_NAN INT32_MAX                    /**< Not-a-number (NAN), occurs when you divide by zero */
 
   /** @} */
 
@@ -403,12 +400,12 @@ extern "C"
    */
   typedef struct XY_line_s
   {
-    int x1;         /**< X coordinate of line starting point */
-    int y1;         /**< Y coordinate of line starting point */
-    int x2;         /**< X coordinate of line end point */
-    int y2;         /**< Y coordinate of line end point */
-    XY_color color; /**< Color of line */
-    int thickness;  /**< Thickness of line \todo Implement thick lines */
+    int32_t x1;        /**< X coordinate of line starting point */
+    int32_t y1;        /**< Y coordinate of line starting point */
+    int32_t x2;        /**< X coordinate of line end point */
+    int32_t y2;        /**< Y coordinate of line end point */
+    XY_color color;    /**< Color of line */
+    int32_t thickness; /**< Thickness of line \todo Implement thick lines */
   } XY_line;
 
   /**
@@ -643,7 +640,7 @@ extern "C"
    * \todo Allow hiding mouse (SDL_ShowCursor()) (separate function?)
    * \todo Allow resizable windows (SDL_RESIZABLE)
    */
-  bool XY_init(XY_options* opts, int canvasw, int canvash);
+  bool XY_init(XY_options* opts, int32_t canvasw, int32_t canvash);
 
   /**
    * Shut down libcrtxy and SDL.
@@ -756,7 +753,7 @@ extern "C"
    * \todo Support color overlays
    * \todo Support scaling bitmaps, relative to canvas
    */
-  bool XY_set_background(XY_color color, XY_bitmap* bitmap, int x, int y, int posflags, int scaling);
+  bool XY_set_background(XY_color color, XY_bitmap* bitmap, int32_t x, int32_t y, int posflags, int scaling);
 
   /**
    * Enable or disable the background bitmap (affects next frame).
@@ -888,14 +885,14 @@ extern "C"
    * \param y2 is the Y coordinate of the new line's ending point.
    * \param color is an \ref XY_color representing the color and transparency of
    * the new line.
-   * \param thickness is a fixed-point int representing the thickness of the new
+   * \param thickness is a fixed-point int32_t representing the thickness of the new
    * line.
    * \return On success: true. On failure, false, and sets
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
    * \li \ref XY_ERR_MEM_CANT_ALLOC
    */
-  bool XY_add_line(XY_lines* lines, int x1, int y1, int x2, int y2, XY_color color, int thickness);
+  bool XY_add_line(XY_lines* lines, int32_t x1, int32_t y1, int32_t x2, int32_t y2, XY_color color, int32_t thickness);
 
   /**
    * Translate all lines within a collection.
@@ -910,7 +907,7 @@ extern "C"
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
    */
-  bool XY_translate_lines(XY_lines* lines, int x, int y);
+  bool XY_translate_lines(XY_lines* lines, int32_t x, int32_t y);
 
   /**
    * Scale all lines within a collection (centered around the origin (0,0)).
@@ -923,7 +920,7 @@ extern "C"
    * error code to one of the following:
    * \li \ref XY_ERR_LINES_INVALID
    */
-  bool XY_scale_lines(XY_lines* lines, int xscale, int yscale);
+  bool XY_scale_lines(XY_lines* lines, int32_t xscale, int32_t yscale);
 
   /**
    * Rotate all lines within a collection (centered around the origin (0,0)).
@@ -955,10 +952,10 @@ extern "C"
    * \param y2 is the Y coordinate of the line's ending point.
    * \param color is an \ref XY_color representing the color and transparency of
    * the line.
-   * \param thickness is a fixed-point int representing the thickness of the line.
+   * \param thickness is a fixed-point int32_t representing the thickness of the line.
    * \todo Create line clip routine (for efficiency)
    */
-  void XY_draw_line(int x1, int y1, int x2, int y2, XY_color color, int thickness);
+  void XY_draw_line(int32_t x1, int32_t y1, int32_t x2, int32_t y2, XY_color color, int32_t thickness);
 
   /**
    * Draw a collection of lines.
@@ -985,9 +982,9 @@ extern "C"
    * \param y is the Y coordinate of the point.
    * \param color is an \ref XY_color representing the color and transparency of
    * the point.
-   * \param thickness is a fixed-point int representing the thickness of the point.
+   * \param thickness is a fixed-point int32_t representing the thickness of the point.
    */
-  void XY_draw_point(int x, int y, XY_color color, int thickness);
+  void XY_draw_point(int32_t x, int32_t y, XY_color color, int32_t thickness);
 
 /** @} */
 
@@ -1006,7 +1003,7 @@ extern "C"
 #define XY_mult(a, b) (((a) >> XY_FIXED_SHIFT_HALF) * ((b) >> XY_FIXED_SHIFT_HALF))
 
 /**
- * Divide one int value by another.
+ * Divide one int32_t value by another.
  *
  * \param a numerator
  * \param b denominator
@@ -1015,7 +1012,7 @@ extern "C"
 #define XY_qdiv(a, b) (((a) / ((b) >> XY_FIXED_SHIFT_HALF)) << XY_FIXED_SHIFT_HALF)
 
 /**
- * Divide one int value by another.
+ * Divide one int32_t value by another.
  * Returns Not-A-Number if denominator is (sufficient close to) zero.
  *
  * \param a numerator
@@ -1059,7 +1056,7 @@ extern "C"
    * \param degrees is an angle, in degrees (between 0 and 359).
    * \return cosine() of the angle, in fixed point.
    */
-  int XY_cos(int degrees);
+  int32_t XY_cos(int degrees);
 
 /**
  * Returns sine() of 'degrees'. ('degrees' is a non-fixed-point
@@ -1077,7 +1074,7 @@ extern "C"
    * \return sqrt() of i, in fixed point.
    */
 
-  int XY_sqrt(int i);
+  int32_t XY_sqrt(int32_t i);
 
   /** @} */
 
@@ -1093,7 +1090,7 @@ extern "C"
    * \return the screen X coordinate scaled to a corresponding coordinate
    * in canvas units.
    */
-  int XY_screenx_to_canvasx(int sx);
+  int32_t XY_screenx_to_canvasx(int sx);
 
   /**
    * Convert a screen coordinate (an integer; eg, where the mouse was clicked)
@@ -1103,7 +1100,7 @@ extern "C"
    * \return the screen Y coordinate scaled to a corresponding coordinate
    * in canvas units.
    */
-  int XY_screeny_to_canvasy(int sy);
+  int32_t XY_screeny_to_canvasy(int sy);
 
   /**
    * Convert a screen coordinate (an integer; eg, where the mouse was clicked)
@@ -1116,7 +1113,7 @@ extern "C"
    * \param cy is a pointer to a variable into which the screen Y coordinate,
    * scaled to a corresponding coordinate in canvas units, is to be placed.
    */
-  void XY_screen_to_canvas(int sx, int sy, int* cx, int* cy);
+  void XY_screen_to_canvas(int sx, int sy, int32_t* cx, int32_t* cy);
 
   /**
    * Convert a canvas virtual world coordinate (fixed point) into the
@@ -1125,7 +1122,7 @@ extern "C"
    * \param cx is an X coordinate in canvas units.
    * \return the screen X coordinate most closely corresponding to cx.
    */
-  int XY_canvasx_to_screenx(int cx);
+  int32_t XY_canvasx_to_screenx(int cx);
 
   /**
    * Convert a canvas virtual world coordinate (fixed point) into the
@@ -1134,7 +1131,7 @@ extern "C"
    * \param cy is an Y coordinate in canvas units.
    * \return the screen Y coordinate most closely corresponding to cy.
    */
-  int XY_canvasy_to_screeny(int cy);
+  int32_t XY_canvasy_to_screeny(int cy);
 
   /**
    * Convert a canvas virtual world coordinate (fixed point) into the
@@ -1147,7 +1144,7 @@ extern "C"
    * \param sy is a pointer to a variable into which a screen Y coordinate
    * most closely corresponding to cy is to be placed.
    */
-  void XY_canvas_to_screen(int cx, int cy, int* sx, int* sy);
+  void XY_canvas_to_screen(int32_t cx, int32_t cy, int* sx, int* sy);
 
   /**
    * Returns the screen's current width, in pixels (integer).
@@ -1187,7 +1184,7 @@ extern "C"
    * \return true if the lines intersect or are coincident,
    * false if they do not intersect or are parallel.
    */
-  bool XY_lines_intersect(XY_line line1, XY_line line2, int* intersect_x, int* intersect_y, XY_intersection* result);
+  bool XY_lines_intersect(XY_line line1, XY_line line2, int32_t* intersect_x, int32_t* intersect_y, XY_intersection* result);
 
   /**
    * Returns whether any lines in one group intersect any lines in another.
